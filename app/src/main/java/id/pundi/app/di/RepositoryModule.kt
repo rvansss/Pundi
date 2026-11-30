@@ -9,8 +9,10 @@ import id.pundi.app.data.local.CategoryDao
 import id.pundi.app.data.local.PundiDatabase
 import id.pundi.app.data.local.TransactionDao
 import id.pundi.app.data.repository.CategoryRepositoryImpl
+import id.pundi.app.data.repository.HistoryRepositoryImpl
 import id.pundi.app.data.repository.TransactionRepositoryImpl
 import id.pundi.app.domain.repository.CategoryRepository
+import id.pundi.app.domain.repository.HistoryRepository
 import id.pundi.app.domain.repository.TransactionRepository
 import java.time.Clock
 
@@ -22,6 +24,9 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindCategoryRepository(impl: CategoryRepositoryImpl): CategoryRepository
+
+    @Binds
+    abstract fun bindHistoryRepository(impl: HistoryRepositoryImpl): HistoryRepository
 
     companion object {
         @Provides

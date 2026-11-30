@@ -22,7 +22,7 @@ Tanda `[!]` = diblokir, lihat catatan di bawah tugas. Rujukan layar: D2-xx di Fi
 - [x] T-016 Simpan → tutup sheet → snackbar sukses
 
 ## M2 Riwayat (FR-TRX-05..07, D2-10..12, D2-21)
-- [ ] T-020 Query transaksi per hari + subtotal + tes
+- [x] T-020 Query transaksi per hari + subtotal + tes
 - [ ] T-021 Layar Riwayat D2-10 (daftar per hari)
 - [ ] T-022 Pencarian + filter chip
 - [ ] T-023 Layar Detail Transaksi D2-11
