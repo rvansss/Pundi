@@ -24,7 +24,8 @@ Tanda `[!]` = diblokir, lihat catatan di bawah tugas. Rujukan layar: D2-xx di Fi
 ## M2 Riwayat (FR-TRX-05..07, D2-10..12, D2-21)
 - [x] T-020 Query transaksi per hari + subtotal + tes
 - [x] T-021 Layar Riwayat D2-10 (daftar per hari)
-- [ ] T-022 Pencarian + filter chip
+- [x] T-022 Pencarian + filter chip
+- [ ] T-022a Chip periode (pilih bulan) di Riwayat; ringkasan mengikuti bulan terpilih
 - [ ] T-023 Layar Detail Transaksi D2-11
 - [ ] T-024 Ubah transaksi D2-12 + use case + tes
 - [ ] T-025 Hapus (soft delete) + Undo 5 detik + tes
@@ -56,6 +57,7 @@ Tanda `[!]` = diblokir, lihat catatan di bawah tugas. Rujukan layar: D2-xx di Fi
 - [ ] T-064 Layar Konfirmasi D2-05 + simpan
 - [ ] T-065 Layar Berhasil Dicatat D2-06
 - [ ] T-066 Antrean impor (Room) + Kotak Masuk D2-07
+- [ ] T-066a Chip filter Sumber di Riwayat (butuh sumber transaksi dari T-066)
 - [ ] T-067 Aturan merchant → saran kategori + tes
 - [ ] T-068 Pengaturan Impor Otomatis D2-09 (simpan otomatis ≥ 90%, hapus gambar)
 - [ ] T-069 Layar Bukti Tidak Terbaca D2-22 → isi manual

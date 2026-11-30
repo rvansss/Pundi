@@ -17,6 +17,13 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.material3.TextField
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -51,12 +58,16 @@ import java.time.ZoneId
 @Composable
 fun HistoryScreen(viewModel: HistoryViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    HistoryContent(state)
+    HistoryContent(state, viewModel::onQueryChange, viewModel::onCategorySelected)
 }
 
-/** Layar Riwayat (Figma D2-10): ringkasan bulan + daftar per hari. Pencarian/filter menyusul (T-022). */
+/** Layar Riwayat (Figma D2-10): pencarian, filter kategori, ringkasan bulan, daftar per hari. */
 @Composable
-fun HistoryContent(state: HistoryUiState) {
+fun HistoryContent(
+    state: HistoryUiState,
+    onQueryChange: (String) -> Unit,
+    onCategorySelected: (String?) -> Unit,
+) {
     val zone = remember { ZoneId.systemDefault() }
     val monthsFull = stringArrayResource(R.array.bulan_lengkap).toList()
     val monthsShort = stringArrayResource(R.array.bulan_singkat).toList()
@@ -75,9 +86,66 @@ fun HistoryContent(state: HistoryUiState) {
                 modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
             )
         }
+        item { SearchField(state.query, onQueryChange) }
+        item { CategoryFilter(state.categoryOptions, state.selectedCategoryId, onCategorySelected) }
         item { SummaryCard(state.summary, monthsFull) }
+        if (state.groups.isEmpty() && state.hasActiveFilter) {
+            item {
+                Text(
+                    stringResource(R.string.history_tidak_ada_hasil),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
+                )
+            }
+        }
         items(state.groups, key = { it.date.toEpochDay() }) { group ->
             DaySection(group, dayHeader(group.date, state.today, dayNames, monthsShort), zone)
+        }
+    }
+}
+
+@Composable
+private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
+    TextField(
+        value = query,
+        onValueChange = onQueryChange,
+        singleLine = true,
+        placeholder = { Text(stringResource(R.string.history_cari)) },
+        leadingIcon = { Icon(painterResource(R.drawable.ic_search), contentDescription = null) },
+        shape = CircleShape,
+        colors = TextFieldDefaults.colors(
+            focusedIndicatorColor = Color.Transparent,
+            unfocusedIndicatorColor = Color.Transparent,
+            focusedContainerColor = MaterialTheme.colorScheme.surface,
+            unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+        ),
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
+
+@Composable
+private fun CategoryFilter(options: List<Category>, selectedId: String?, onSelected: (String?) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    val selected = options.firstOrNull { it.id == selectedId }
+    Box {
+        FilterChip(
+            selected = selectedId != null,
+            onClick = { expanded = true },
+            label = { Text(selected?.name ?: stringResource(R.string.history_kategori)) },
+        )
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.history_semua_kategori)) },
+                onClick = { onSelected(null); expanded = false },
+            )
+            options.forEach { category ->
+                DropdownMenuItem(
+                    text = { Text(category.name) },
+                    onClick = { onSelected(category.id); expanded = false },
+                )
+            }
         }
     }
 }
@@ -180,6 +248,10 @@ private fun HistoryPreview() {
     val transport = Category("2", "Transportasi", "directions_car", "#F6EBD8")
     val items = listOf(item("a", "Warung Bu Sri", makan, 45_000, 12), item("b", null, transport, 25_000, 8))
     PundiTheme {
-        HistoryContent(HistoryUiState(today, MonthSummary(today.monthValue, 70_000, 2), listOf(DayGroup(today, items, 70_000, 0))))
+        HistoryContent(
+            HistoryUiState(today, MonthSummary(today.monthValue, 70_000, 2), listOf(DayGroup(today, items, 70_000, 0)), categoryOptions = listOf(makan, transport)),
+            onQueryChange = {},
+            onCategorySelected = {},
+        )
     }
 }

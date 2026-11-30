@@ -29,6 +29,10 @@
 
     <string name="keypad_hapus">Hapus angka</string>
 
+    <string name="history_cari">Cari transaksi atau catatan</string>
+    <string name="history_kategori">Kategori</string>
+    <string name="history_semua_kategori">Semua kategori</string>
+    <string name="history_tidak_ada_hasil">Tidak ada transaksi yang cocok</string>
     <string name="history_total_bulan">Total %1$s</string>
     <string name="history_jumlah_transaksi">%1$d transaksi</string>
     <string name="history_hari_ini">Hari ini · %1$s</string>
