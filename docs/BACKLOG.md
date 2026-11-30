@@ -7,7 +7,7 @@ Tanda `[!]` = diblokir, lihat catatan di bawah tugas. Rujukan layar: D2-xx di Fi
 ## M0 Fondasi
 - [x] T-001 Dependensi inti lewat version catalog: Hilt, Room (KSP), Navigation Compose, DataStore, Lifecycle
 - [x] T-002 Tema Sage dan Sage Dark (Color, Type Plus Jakarta Sans, Theme) dari token PRD §10
-- [ ] T-003 Util uang: formatRupiah, parseRupiahOrNull, safePerDay + unit test (skill money-format)
+- [x] T-003 Util uang: formatRupiah, parseRupiahOrNull, safePerDay + unit test (skill money-format)
 - [ ] T-004 Hilt: Application + @AndroidEntryPoint MainActivity
 - [ ] T-005 Navigasi: NavHost, bottom navigation 4 tab + tombol + tengah, layar placeholder
 
