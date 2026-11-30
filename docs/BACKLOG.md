@@ -25,7 +25,7 @@ Tanda `[!]` = diblokir, lihat catatan di bawah tugas. Rujukan layar: D2-xx di Fi
 - [x] T-020 Query transaksi per hari + subtotal + tes
 - [x] T-021 Layar Riwayat D2-10 (daftar per hari)
 - [x] T-022 Pencarian + filter chip
-- [ ] T-022a Chip periode (pilih bulan) di Riwayat; ringkasan mengikuti bulan terpilih
+- [x] T-022a Chip periode (pilih bulan) di Riwayat; ringkasan mengikuti bulan terpilih
 - [ ] T-023 Layar Detail Transaksi D2-11
 - [ ] T-024 Ubah transaksi D2-12 + use case + tes
 - [ ] T-025 Hapus (soft delete) + Undo 5 detik + tes

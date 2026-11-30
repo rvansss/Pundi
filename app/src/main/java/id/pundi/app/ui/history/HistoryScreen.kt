@@ -53,12 +53,13 @@ import id.pundi.app.ui.components.categoryIconRes
 import id.pundi.app.ui.theme.PundiTheme
 import id.pundi.app.util.formatRupiah
 import java.time.LocalDate
+import java.time.YearMonth
 import java.time.ZoneId
 
 @Composable
 fun HistoryScreen(viewModel: HistoryViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    HistoryContent(state, viewModel::onQueryChange, viewModel::onCategorySelected)
+    HistoryContent(state, viewModel::onQueryChange, viewModel::onCategorySelected, viewModel::onMonthSelected)
 }
 
 /** Layar Riwayat (Figma D2-10): pencarian, filter kategori, ringkasan bulan, daftar per hari. */
@@ -67,6 +68,7 @@ fun HistoryContent(
     state: HistoryUiState,
     onQueryChange: (String) -> Unit,
     onCategorySelected: (String?) -> Unit,
+    onMonthSelected: (YearMonth) -> Unit,
 ) {
     val zone = remember { ZoneId.systemDefault() }
     val monthsFull = stringArrayResource(R.array.bulan_lengkap).toList()
@@ -87,7 +89,12 @@ fun HistoryContent(
             )
         }
         item { SearchField(state.query, onQueryChange) }
-        item { CategoryFilter(state.categoryOptions, state.selectedCategoryId, onCategorySelected) }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                MonthFilter(state, monthsFull, onMonthSelected)
+                CategoryFilter(state.categoryOptions, state.selectedCategoryId, onCategorySelected)
+            }
+        }
         item { SummaryCard(state.summary, monthsFull) }
         if (state.groups.isEmpty() && state.hasActiveFilter) {
             item {
@@ -123,6 +130,26 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
         ),
         modifier = Modifier.fillMaxWidth(),
     )
+}
+
+@Composable
+private fun MonthFilter(state: HistoryUiState, monthsFull: List<String>, onSelected: (YearMonth) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        FilterChip(
+            selected = true,
+            onClick = { expanded = true },
+            label = { Text(monthLabel(state.selectedMonth, state.today, monthsFull)) },
+        )
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            state.monthOptions.forEach { month ->
+                DropdownMenuItem(
+                    text = { Text(monthLabel(month, state.today, monthsFull)) },
+                    onClick = { onSelected(month); expanded = false },
+                )
+            }
+        }
+    }
 }
 
 @Composable
@@ -249,9 +276,17 @@ private fun HistoryPreview() {
     val items = listOf(item("a", "Warung Bu Sri", makan, 45_000, 12), item("b", null, transport, 25_000, 8))
     PundiTheme {
         HistoryContent(
-            HistoryUiState(today, MonthSummary(today.monthValue, 70_000, 2), listOf(DayGroup(today, items, 70_000, 0)), categoryOptions = listOf(makan, transport)),
+            HistoryUiState(
+                today = today,
+                selectedMonth = YearMonth.from(today),
+                monthOptions = listOf(YearMonth.from(today)),
+                summary = MonthSummary(today.monthValue, 70_000, 2),
+                groups = listOf(DayGroup(today, items, 70_000, 0)),
+                categoryOptions = listOf(makan, transport),
+            ),
             onQueryChange = {},
             onCategorySelected = {},
+            onMonthSelected = {},
         )
     }
 }

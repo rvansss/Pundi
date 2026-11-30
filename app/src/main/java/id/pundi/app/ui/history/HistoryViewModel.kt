@@ -10,6 +10,7 @@ import id.pundi.app.domain.usecase.filterItems
 import id.pundi.app.domain.usecase.groupByDay
 import java.time.Clock
 import java.time.LocalDate
+import java.time.YearMonth
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -19,6 +20,9 @@ import kotlinx.coroutines.flow.stateIn
 
 data class HistoryUiState(
     val today: LocalDate,
+    val selectedMonth: YearMonth,
+    /** Bulan yang punya transaksi ditambah bulan berjalan, terbaru dulu. */
+    val monthOptions: List<YearMonth>,
     val summary: MonthSummary,
     val groups: List<DayGroup> = emptyList(),
     val query: String = "",
@@ -34,18 +38,26 @@ class HistoryViewModel @Inject constructor(
     observeHistory: ObserveHistory,
     private val clock: Clock,
 ) : ViewModel() {
-    private fun emptyState() = LocalDate.now(clock).let { HistoryUiState(it, summarizeMonth(emptyList(), it)) }
+    private fun emptyState() = LocalDate.now(clock).let {
+        val month = YearMonth.from(it)
+        HistoryUiState(it, month, listOf(month), summarizeMonth(emptyList(), month))
+    }
 
     private val query = MutableStateFlow("")
     private val categoryId = MutableStateFlow<String?>(null)
+    /** null = ikut bulan berjalan. */
+    private val month = MutableStateFlow<YearMonth?>(null)
 
-    val uiState: StateFlow<HistoryUiState> = combine(observeHistory(), query, categoryId) { groups, q, cat ->
+    val uiState: StateFlow<HistoryUiState> = combine(observeHistory(), query, categoryId, month) { groups, q, cat, picked ->
         val today = LocalDate.now(clock)
+        val selected = picked ?: YearMonth.from(today)
         val all = groups.flatMap { it.items }
-        val filtered = groupByDay(filterItems(all, q, cat), clock.zone)
+        val filtered = groupByDay(filterItems(all, q, cat), clock.zone).filter { YearMonth.from(it.date) == selected }
         HistoryUiState(
             today = today,
-            summary = summarizeMonth(filtered, today),
+            selectedMonth = selected,
+            monthOptions = (groups.map { YearMonth.from(it.date) } + YearMonth.from(today)).distinct().sortedDescending(),
+            summary = summarizeMonth(filtered, selected),
             groups = filtered,
             query = q,
             selectedCategoryId = cat,
@@ -59,5 +71,9 @@ class HistoryViewModel @Inject constructor(
 
     fun onCategorySelected(id: String?) {
         categoryId.value = id
+    }
+
+    fun onMonthSelected(value: YearMonth) {
+        month.value = value
     }
 }

@@ -8,6 +8,7 @@ import id.pundi.app.domain.repository.HistoryRepository
 import id.pundi.app.domain.usecase.ObserveHistory
 import java.time.Clock
 import java.time.LocalDate
+import java.time.YearMonth
 import java.time.ZoneId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -82,5 +83,32 @@ class HistoryViewModelTest {
         vm.onQueryChange("tidak ada")
         assertTrue(vm.uiState.value.groups.isEmpty())
         assertTrue(vm.uiState.value.hasActiveFilter)
+    }
+
+    @Test
+    fun pilihBulan_hanyaBulanTerpilihDanRingkasanMengikuti() = runTest {
+        val oct = LocalDate.of(2026, 10, 30).atTime(9, 0).atZone(zone).toInstant().toEpochMilli()
+        val twoMonths = object : HistoryRepository {
+            override fun observeItems(): Flow<List<HistoryItem>> = flowOf(
+                listOf(
+                    item("a", makan, "Warung Bu Sri", 45_000),
+                    HistoryItem(Transaction("o", 99_000, TransactionType.EXPENSE, "c1", null, oct, 0, 0), makan),
+                ),
+            )
+        }
+        val vm = HistoryViewModel(ObserveHistory(twoMonths, clock), clock)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect() }
+
+        // Bawaan: bulan berjalan (November).
+        assertEquals(YearMonth.of(2026, 11), vm.uiState.value.selectedMonth)
+        assertEquals(1, vm.uiState.value.summary.count)
+        assertEquals(listOf(YearMonth.of(2026, 11), YearMonth.of(2026, 10)), vm.uiState.value.monthOptions)
+
+        vm.onMonthSelected(YearMonth.of(2026, 10))
+        val s = vm.uiState.value
+        assertEquals(10, s.summary.monthNumber)
+        assertEquals(99_000L, s.summary.expenseTotal)
+        assertEquals(listOf("o"), s.groups.flatMap { it.items }.map { it.transaction.id })
+        assertFalse(s.hasActiveFilter)
     }
 }

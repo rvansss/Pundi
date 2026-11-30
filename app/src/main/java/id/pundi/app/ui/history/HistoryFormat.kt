@@ -5,6 +5,7 @@ import id.pundi.app.domain.model.TransactionType
 import id.pundi.app.ui.quickadd.dateLabel
 import java.time.Instant
 import java.time.LocalDate
+import java.time.YearMonth
 import java.time.ZoneId
 
 enum class RelativeDay { Today, Yesterday, Other }
@@ -28,16 +29,22 @@ fun formatTime(epochMillis: Long, zone: ZoneId): String {
     return "%02d.%02d".format(t.hour, t.minute)
 }
 
-/** Ringkasan bulan berjalan: total pengeluaran dan jumlah transaksi (semua tipe) pada bulan [today]. */
+/** Ringkasan satu bulan: total pengeluaran dan jumlah transaksi (semua tipe) pada [month]. */
 data class MonthSummary(val monthNumber: Int, val expenseTotal: Long, val count: Int)
 
-fun summarizeMonth(groups: List<DayGroup>, today: LocalDate): MonthSummary {
-    val inMonth = groups.filter { it.date.year == today.year && it.date.month == today.month }
+fun summarizeMonth(groups: List<DayGroup>, month: YearMonth): MonthSummary {
+    val inMonth = groups.filter { YearMonth.from(it.date) == month }
     return MonthSummary(
-        monthNumber = today.monthValue,
+        monthNumber = month.monthValue,
         expenseTotal = inMonth.sumOf { day ->
             day.items.filter { it.transaction.type == TransactionType.EXPENSE }.sumOf { it.transaction.amount }
         },
         count = inMonth.sumOf { it.items.size },
     )
+}
+
+/** "November"; tahun ikut ditulis bila bukan tahun ini ("Desember 2025"). [monthNames] = nama bulan lengkap. */
+fun monthLabel(month: YearMonth, today: LocalDate, monthNames: List<String>): String {
+    val name = monthNames[month.monthValue - 1]
+    return if (month.year == today.year) name else "$name ${month.year}"
 }

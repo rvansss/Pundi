@@ -6,6 +6,7 @@ import id.pundi.app.domain.model.HistoryItem
 import id.pundi.app.domain.model.Transaction
 import id.pundi.app.domain.model.TransactionType
 import java.time.LocalDate
+import java.time.YearMonth
 import java.time.ZoneId
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -44,7 +45,7 @@ class HistoryFormatTest {
             group(today.minusDays(10), 30_000L to TransactionType.EXPENSE),
             group(LocalDate.of(2026, 10, 31), 99_000L to TransactionType.EXPENSE),
         )
-        val summary = summarizeMonth(groups, today)
+        val summary = summarizeMonth(groups, YearMonth.from(today))
         assertEquals(11, summary.monthNumber)
         assertEquals(75_000L, summary.expenseTotal)
         assertEquals(3, summary.count)
@@ -52,6 +53,13 @@ class HistoryFormatTest {
 
     @Test
     fun ringkasanKosong() {
-        assertEquals(MonthSummary(11, 0, 0), summarizeMonth(emptyList(), today))
+        assertEquals(MonthSummary(11, 0, 0), summarizeMonth(emptyList(), YearMonth.from(today)))
+    }
+
+    @Test
+    fun labelBulan_tahunHanyaBilaBukanTahunIni() {
+        val penuh = listOf("Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember")
+        assertEquals("November", monthLabel(YearMonth.of(2026, 11), today, penuh))
+        assertEquals("Desember 2025", monthLabel(YearMonth.of(2025, 12), today, penuh))
     }
 }
