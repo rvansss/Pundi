@@ -29,6 +29,11 @@
 
     <string name="keypad_hapus">Hapus angka</string>
 
+    <string name="history_total_bulan">Total %1$s</string>
+    <string name="history_jumlah_transaksi">%1$d transaksi</string>
+    <string name="history_hari_ini">Hari ini · %1$s</string>
+    <string name="history_kemarin">Kemarin · %1$s</string>
+
     <string name="placeholder_segera">Segera hadir</string>
 
     <string-array name="bulan_singkat">
@@ -44,5 +49,30 @@
         <item>Okt</item>
         <item>Nov</item>
         <item>Des</item>
+    </string-array>
+
+    <string-array name="bulan_lengkap">
+        <item>Januari</item>
+        <item>Februari</item>
+        <item>Maret</item>
+        <item>April</item>
+        <item>Mei</item>
+        <item>Juni</item>
+        <item>Juli</item>
+        <item>Agustus</item>
+        <item>September</item>
+        <item>Oktober</item>
+        <item>November</item>
+        <item>Desember</item>
+    </string-array>
+
+    <string-array name="hari_singkat">
+        <item>Sen</item>
+        <item>Sel</item>
+        <item>Rab</item>
+        <item>Kam</item>
+        <item>Jum</item>
+        <item>Sab</item>
+        <item>Min</item>
     </string-array>
 </resources>

@@ -1,0 +1,185 @@
+package id.pundi.app.ui.history
+
+import android.content.res.Configuration
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import id.pundi.app.R
+import id.pundi.app.domain.model.Category
+import id.pundi.app.domain.model.DayGroup
+import id.pundi.app.domain.model.HistoryItem
+import id.pundi.app.domain.model.Transaction
+import id.pundi.app.domain.model.TransactionType
+import id.pundi.app.ui.components.categoryIconRes
+import id.pundi.app.ui.theme.PundiTheme
+import id.pundi.app.util.formatRupiah
+import java.time.LocalDate
+import java.time.ZoneId
+
+@Composable
+fun HistoryScreen(viewModel: HistoryViewModel = hiltViewModel()) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    HistoryContent(state)
+}
+
+/** Layar Riwayat (Figma D2-10): ringkasan bulan + daftar per hari. Pencarian/filter menyusul (T-022). */
+@Composable
+fun HistoryContent(state: HistoryUiState) {
+    val zone = remember { ZoneId.systemDefault() }
+    val monthsFull = stringArrayResource(R.array.bulan_lengkap).toList()
+    val monthsShort = stringArrayResource(R.array.bulan_singkat).toList()
+    val dayNames = stringArrayResource(R.array.hari_singkat).toList()
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding(),
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        item {
+            Text(
+                text = stringResource(R.string.nav_riwayat),
+                style = MaterialTheme.typography.labelLarge,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+            )
+        }
+        item { SummaryCard(state.summary, monthsFull) }
+        items(state.groups, key = { it.date.toEpochDay() }) { group ->
+            DaySection(group, dayHeader(group.date, state.today, dayNames, monthsShort), zone)
+        }
+    }
+}
+
+@Composable
+private fun SummaryCard(summary: MonthSummary, monthsFull: List<String>) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.primaryContainer)
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                stringResource(R.string.history_total_bulan, monthsFull[summary.monthNumber - 1]),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+            Text(
+                summary.expenseTotal.formatRupiah(),
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+        }
+        Text(
+            stringResource(R.string.history_jumlah_transaksi, summary.count),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
+        )
+    }
+}
+
+@Composable
+private fun DaySection(group: DayGroup, header: DayHeader, zone: ZoneId) {
+    val title = when (header.relative) {
+        RelativeDay.Today -> stringResource(R.string.history_hari_ini, header.text)
+        RelativeDay.Yesterday -> stringResource(R.string.history_kemarin, header.text)
+        RelativeDay.Other -> header.text
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp)) {
+            Text(title, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+            Text((-group.expenseTotal).formatRupiah(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                group.items.forEach { TransactionRow(it, zone) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TransactionRow(item: HistoryItem, zone: ZoneId) {
+    val tx = item.transaction
+    val title = tx.note ?: item.category.name
+    val time = formatTime(tx.occurredAt, zone)
+    val subtitle = if (tx.note != null) "${item.category.name} · $time" else time
+    val signed = if (tx.type == TransactionType.EXPENSE) (-tx.amount).formatRupiah() else "+" + tx.amount.formatRupiah()
+
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        CategoryBadge(item.category)
+        Column(modifier = Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        Text(signed, style = MaterialTheme.typography.labelLarge)
+    }
+}
+
+@Composable
+private fun CategoryBadge(category: Category) {
+    val fallback = MaterialTheme.colorScheme.surfaceVariant
+    // color_hex adalah data kategori buatan pengguna, bukan warna layar; hex tak valid jatuh ke warna tema.
+    val background = remember(category.colorHex, fallback) {
+        runCatching { Color(android.graphics.Color.parseColor(category.colorHex)) }.getOrDefault(fallback)
+    }
+    Box(modifier = Modifier.size(44.dp).clip(CircleShape).background(background), contentAlignment = Alignment.Center) {
+        Icon(painterResource(categoryIconRes(category.icon)), contentDescription = null, modifier = Modifier.size(22.dp), tint = MaterialTheme.colorScheme.onSurface)
+    }
+}
+
+@Preview(name = "Riwayat terang", showBackground = true, heightDp = 800)
+@Preview(name = "Riwayat gelap", showBackground = true, heightDp = 800, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun HistoryPreview() {
+    val today = LocalDate.now()
+    val zone = ZoneId.systemDefault()
+    fun item(id: String, note: String?, cat: Category, amount: Long, hour: Int) = HistoryItem(
+        Transaction(id, amount, TransactionType.EXPENSE, cat.id, note, today.atTime(hour, 41).atZone(zone).toInstant().toEpochMilli(), 0, 0),
+        cat,
+    )
+    val makan = Category("1", "Makan & Minum", "restaurant", "#DDE8DC")
+    val transport = Category("2", "Transportasi", "directions_car", "#F6EBD8")
+    val items = listOf(item("a", "Warung Bu Sri", makan, 45_000, 12), item("b", null, transport, 25_000, 8))
+    PundiTheme {
+        HistoryContent(HistoryUiState(today, MonthSummary(today.monthValue, 70_000, 2), listOf(DayGroup(today, items, 70_000, 0))))
+    }
+}

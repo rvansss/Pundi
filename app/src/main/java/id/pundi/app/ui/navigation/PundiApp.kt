@@ -30,6 +30,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import id.pundi.app.R
 import kotlinx.coroutines.launch
+import id.pundi.app.ui.history.HistoryScreen
 import id.pundi.app.ui.quickadd.QuickAddScreen
 
 @Composable
@@ -54,7 +55,12 @@ fun PundiApp(navController: NavHostController = rememberNavController()) {
             modifier = Modifier.padding(innerPadding),
         ) {
             PundiTab.entries.forEach { tab ->
-                composable(tab.route) { PlaceholderScreen(stringResource(tab.label)) }
+                composable(tab.route) {
+                    when (tab) {
+                        PundiTab.Riwayat -> HistoryScreen()
+                        else -> PlaceholderScreen(stringResource(tab.label))
+                    }
+                }
             }
             composable(PundiRoute.CATAT) {
                 QuickAddScreen(
