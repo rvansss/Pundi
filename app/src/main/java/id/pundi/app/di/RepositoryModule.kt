@@ -1,0 +1,27 @@
+package id.pundi.app.di
+
+import dagger.Binds
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import id.pundi.app.data.local.PundiDatabase
+import id.pundi.app.data.local.TransactionDao
+import id.pundi.app.data.repository.TransactionRepositoryImpl
+import id.pundi.app.domain.repository.TransactionRepository
+import java.time.Clock
+
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class RepositoryModule {
+    @Binds
+    abstract fun bindTransactionRepository(impl: TransactionRepositoryImpl): TransactionRepository
+
+    companion object {
+        @Provides
+        fun provideTransactionDao(db: PundiDatabase): TransactionDao = db.transactionDao()
+
+        @Provides
+        fun provideClock(): Clock = Clock.systemDefaultZone()
+    }
+}
