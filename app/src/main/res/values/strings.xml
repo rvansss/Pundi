@@ -14,5 +14,7 @@
     <string name="category_internet_pulsa">Internet &amp; Pulsa</string>
     <string name="category_lainnya">Lainnya</string>
 
+    <string name="keypad_hapus">Hapus angka</string>
+
     <string name="placeholder_segera">Segera hadir</string>
 </resources>
