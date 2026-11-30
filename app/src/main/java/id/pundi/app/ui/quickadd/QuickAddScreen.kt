@@ -32,6 +32,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -61,10 +62,17 @@ import java.time.ZoneId
 @Composable
 fun QuickAddScreen(
     onClose: () -> Unit,
-    onSave: () -> Unit,
+    onSaved: () -> Unit,
     viewModel: QuickAddViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    LaunchedEffect(viewModel) {
+        viewModel.events.collect { event ->
+            when (event) {
+                QuickAddEvent.Saved -> onSaved()
+            }
+        }
+    }
     QuickAddContent(
         state = state,
         onClose = onClose,
@@ -72,7 +80,7 @@ fun QuickAddScreen(
         onCategorySelected = viewModel::onCategorySelected,
         onDateChanged = viewModel::onDateChanged,
         onNoteChanged = viewModel::onNoteChanged,
-        onSave = onSave,
+        onSave = viewModel::onSave,
     )
 }
 

@@ -10,9 +10,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -25,6 +29,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import id.pundi.app.R
+import kotlinx.coroutines.launch
 import id.pundi.app.ui.quickadd.QuickAddScreen
 
 @Composable
@@ -33,8 +38,13 @@ fun PundiApp(navController: NavHostController = rememberNavController()) {
     val destination = backStackEntry?.destination
     val showBottomBar = PundiTab.entries.any { tab -> destination?.hierarchy?.any { it.route == tab.route } == true }
 
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val savedMessage = stringResource(R.string.quickadd_tersimpan)
+
     Scaffold(
         modifier = Modifier.fillMaxSize(),
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = { if (showBottomBar) PundiBottomBar(navController) },
     ) { innerPadding ->
         NavHost(
@@ -46,8 +56,13 @@ fun PundiApp(navController: NavHostController = rememberNavController()) {
                 composable(tab.route) { PlaceholderScreen(stringResource(tab.label)) }
             }
             composable(PundiRoute.CATAT) {
-                // Simpan belum tersambung (T-016): sementara menutup layar.
-                QuickAddScreen(onClose = { navController.popBackStack() }, onSave = { navController.popBackStack() })
+                QuickAddScreen(
+                    onClose = { navController.popBackStack() },
+                    onSaved = {
+                        navController.popBackStack()
+                        scope.launch { snackbarHostState.showSnackbar(savedMessage) }
+                    },
+                )
             }
         }
     }
