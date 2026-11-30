@@ -1,3 +1,11 @@
 <resources>
     <string name="app_name">Pundi</string>
+
+    <string name="nav_beranda">Beranda</string>
+    <string name="nav_riwayat">Riwayat</string>
+    <string name="nav_anggaran">Anggaran</string>
+    <string name="nav_laporan">Laporan</string>
+    <string name="nav_catat">Catat pengeluaran</string>
+
+    <string name="placeholder_segera">Segera hadir</string>
 </resources>
