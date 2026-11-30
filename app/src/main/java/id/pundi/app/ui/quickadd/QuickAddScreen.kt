@@ -267,7 +267,7 @@ private fun InfoChip(icon: Int, text: String, modifier: Modifier, onClick: () ->
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun DatePickerSheet(initialMillis: Long, onDismiss: () -> Unit, onConfirm: (Long) -> Unit) {
+internal fun DatePickerSheet(initialMillis: Long, onDismiss: () -> Unit, onConfirm: (Long) -> Unit) {
     val pickerState = rememberDatePickerState(initialSelectedDateMillis = initialMillis)
     DatePickerDialog(
         onDismissRequest = onDismiss,

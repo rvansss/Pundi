@@ -29,6 +29,17 @@
 
     <string name="keypad_hapus">Hapus angka</string>
 
+    <string name="edit_title">Ubah Transaksi</string>
+    <string name="edit_nominal">Nominal</string>
+    <string name="edit_kategori">Kategori</string>
+    <string name="edit_tanggal">Tanggal</string>
+    <string name="edit_jam">Jam</string>
+    <string name="edit_catatan">Catatan</string>
+    <string name="edit_simpan">Simpan perubahan</string>
+    <string name="edit_tersimpan">Perubahan tersimpan</string>
+    <string name="edit_gagal">Gagal menyimpan perubahan. Coba lagi.</string>
+
+    <string name="detail_ubah">Ubah</string>
     <string name="detail_title">Detail Transaksi</string>
     <string name="detail_kembali">Kembali</string>
     <string name="detail_kategori">Kategori</string>

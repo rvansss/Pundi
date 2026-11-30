@@ -28,7 +28,7 @@ Tanda `[!]` = diblokir, lihat catatan di bawah tugas. Rujukan layar: D2-xx di Fi
 - [x] T-022a Chip periode (pilih bulan) di Riwayat; ringkasan mengikuti bulan terpilih
 - [x] T-023 Layar Detail Transaksi D2-11
 - [x] T-024 Ubah transaksi: use case UpdateTransaction + EditTransactionViewModel + tes
-- [ ] T-024a Layar Ubah Transaksi D2-12 (nominal via sheet keypad, chip kategori, tanggal, jam, catatan) + tombol Ubah di Detail + navigasi
+- [x] T-024a Layar Ubah Transaksi D2-12 (nominal via sheet keypad, chip kategori, tanggal, jam, catatan) + tombol Ubah di Detail + navigasi
 - [ ] T-025 Hapus (soft delete) + Undo 5 detik + tes
 - [ ] T-026 Keadaan kosong D2-21
 

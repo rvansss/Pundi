@@ -17,4 +17,8 @@ object PundiRoute {
     const val DETAIL = "detail/{id}"
 
     fun detail(id: String) = "detail/$id"
+
+    const val EDIT = "edit/{id}"
+
+    fun edit(id: String) = "edit/$id"
 }

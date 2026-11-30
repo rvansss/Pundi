@@ -33,6 +33,7 @@ import androidx.navigation.navArgument
 import id.pundi.app.R
 import kotlinx.coroutines.launch
 import id.pundi.app.ui.detail.DetailScreen
+import id.pundi.app.ui.edit.EditTransactionScreen
 import id.pundi.app.ui.history.HistoryScreen
 import id.pundi.app.ui.quickadd.QuickAddScreen
 
@@ -46,6 +47,8 @@ fun PundiApp(navController: NavHostController = rememberNavController()) {
     val scope = rememberCoroutineScope()
     val savedMessage = stringResource(R.string.quickadd_tersimpan)
     val failedMessage = stringResource(R.string.quickadd_gagal)
+    val editSavedMessage = stringResource(R.string.edit_tersimpan)
+    val editFailedMessage = stringResource(R.string.edit_gagal)
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -66,7 +69,20 @@ fun PundiApp(navController: NavHostController = rememberNavController()) {
                 }
             }
             composable(PundiRoute.DETAIL, arguments = listOf(navArgument("id") { type = NavType.StringType })) {
-                DetailScreen(onBack = { navController.popBackStack() })
+                DetailScreen(
+                    onBack = { navController.popBackStack() },
+                    onEdit = { navController.navigate(PundiRoute.edit(it)) },
+                )
+            }
+            composable(PundiRoute.EDIT, arguments = listOf(navArgument("id") { type = NavType.StringType })) {
+                EditTransactionScreen(
+                    onClose = { navController.popBackStack() },
+                    onSaved = {
+                        navController.popBackStack()
+                        scope.launch { snackbarHostState.showSnackbar(editSavedMessage) }
+                    },
+                    onSaveFailed = { scope.launch { snackbarHostState.showSnackbar(editFailedMessage) } },
+                )
             }
             composable(PundiRoute.CATAT) {
                 QuickAddScreen(
