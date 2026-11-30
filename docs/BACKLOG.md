@@ -1,0 +1,76 @@
+# Backlog Pundi (1 tugas = 1 commit)
+
+Aturan tugas: kecil (± ≤ 150 baris diff), build + tes hijau, bisa di-revert sendiri.
+Urutan dari atas ke bawah. `/next` mengerjakan tugas pertama yang belum dicentang, lalu mencentangnya di commit yang sama.
+Tanda `[!]` = diblokir, lihat catatan di bawah tugas. Rujukan layar: D2-xx di Figma Design 2; FR di PRD.
+
+## M0 Fondasi
+- [ ] T-001 Dependensi inti lewat version catalog: Hilt, Room (KSP), Navigation Compose, DataStore, Lifecycle
+- [ ] T-002 Tema Sage dan Sage Dark (Color, Type Plus Jakarta Sans, Theme) dari token PRD §10
+- [ ] T-003 Util uang: formatRupiah, parseRupiahOrNull, safePerDay + unit test (skill money-format)
+- [ ] T-004 Hilt: Application + @AndroidEntryPoint MainActivity
+- [ ] T-005 Navigasi: NavHost, bottom navigation 4 tab + tombol + tengah, layar placeholder
+
+## M1 Catat Cepat (FR-TRX-01..04, D2-02)
+- [ ] T-010 Room: Category, Transaction, DAO, database (exportSchema) + tes DAO
+- [ ] T-011 Seed kategori bawaan saat pertama dipasang (daftar 6 aktif dari Design 2)
+- [ ] T-012 TransactionRepository + use case AddTransaction + unit test
+- [ ] T-013 Komponen keypad + tombol 000 (stateless) + preview terang/gelap
+- [ ] T-014 QuickAddViewModel + UiState (nominal, kategori, tanggal, catatan) + unit test
+- [ ] T-015 Layar Catat Cepat D2-02 tersambung ke ViewModel
+- [ ] T-016 Simpan → tutup sheet → snackbar sukses
+
+## M2 Riwayat (FR-TRX-05..07, D2-10..12, D2-21)
+- [ ] T-020 Query transaksi per hari + subtotal + tes
+- [ ] T-021 Layar Riwayat D2-10 (daftar per hari)
+- [ ] T-022 Pencarian + filter chip
+- [ ] T-023 Layar Detail Transaksi D2-11
+- [ ] T-024 Ubah transaksi D2-12 + use case + tes
+- [ ] T-025 Hapus (soft delete) + Undo 5 detik + tes
+- [ ] T-026 Keadaan kosong D2-21
+
+## M3 Anggaran + Beranda (FR-BUD-01..06, FR-HOME-01, D2-01, D2-08, D2-16)
+- [ ] T-030 Room: Budget + DAO + tes migrasi
+- [ ] T-031 Use case status anggaran (Aman/Waspada/Terlampaui) + tes
+- [ ] T-032 Use case batas aman per hari + tes (kasus tepi: sisa negatif, hari terakhir)
+- [ ] T-033 Tanggal mulai periode (DataStore, 1–28) + tes
+- [ ] T-034 Layar Anggaran D2-08
+- [ ] T-035 Layar Atur Anggaran D2-16 + salin bulan lalu
+- [ ] T-036 Layar Beranda D2-01 (kartu hero, progress kategori, transaksi terakhir)
+
+## M4 Kategori (FR-CAT-01..03, D2-14..15)
+- [ ] T-040 Kelola Kategori D2-14 (urutkan, arsipkan)
+- [ ] T-041 Kategori Baru D2-15 (nama, ikon, warna)
+
+## M5 Laporan (FR-RPT-01..03, D2-13)
+- [ ] T-050 Query agregat mingguan/bulanan + tes
+- [ ] T-051 Layar Laporan D2-13: toggle, total, perbandingan
+- [ ] T-052 Grafik batang + komposisi kategori
+
+## M6 Share-to-Pundi (FR-IMP-01..10, D2-03..07, D2-09, D2-22)
+- [ ] T-060 ShareReceiverActivity + intent-filter ACTION_SEND text/plain
+- [ ] T-061 Antarmuka parser + satu format sintetis (nominal, merchant, waktu) + golden test
+- [ ] T-062 Pembungkus ML Kit OCR + dukungan image/*
+- [ ] T-063 Layar Membaca Bukti D2-04
+- [ ] T-064 Layar Konfirmasi D2-05 + simpan
+- [ ] T-065 Layar Berhasil Dicatat D2-06
+- [ ] T-066 Antrean impor (Room) + Kotak Masuk D2-07
+- [ ] T-067 Aturan merchant → saran kategori + tes
+- [ ] T-068 Pengaturan Impor Otomatis D2-09 (simpan otomatis ≥ 90%, hapus gambar)
+- [ ] T-069 Layar Bukti Tidak Terbaca D2-22 → isi manual
+- [ ] T-070 [!] Format bank/e-wallet tambahan, satu format per commit. Menunggu daftar format dan sampel sintetis dari pemilik produk.
+
+## M7 Pengingat, notifikasi, backup (FR-SET)
+- [ ] T-080 WorkManager pengingat harian + izin notifikasi
+- [ ] T-081 Notifikasi anggaran 80% dan 100%
+- [ ] T-082 Backup dan restore manual (SAF, JSON)
+- [ ] T-083 Layar Pengaturan D2-20
+
+## M8 Penyelesaian (FR-ONB-01)
+- [ ] T-090 Onboarding D2-17..19
+- [ ] T-091 Splash screen
+- [ ] T-092 Audit mode gelap D2-23..25
+- [ ] T-093 Aksesibilitas dan performa
+
+## Catatan blokir
+(diisi otomatis oleh /next bila tugas gagal dua kali)
