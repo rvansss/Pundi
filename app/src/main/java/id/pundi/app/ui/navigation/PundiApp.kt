@@ -25,6 +25,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import id.pundi.app.R
+import id.pundi.app.ui.quickadd.QuickAddScreen
 
 @Composable
 fun PundiApp(navController: NavHostController = rememberNavController()) {
@@ -44,7 +45,10 @@ fun PundiApp(navController: NavHostController = rememberNavController()) {
             PundiTab.entries.forEach { tab ->
                 composable(tab.route) { PlaceholderScreen(stringResource(tab.label)) }
             }
-            composable(PundiRoute.CATAT) { PlaceholderScreen(stringResource(R.string.nav_catat)) }
+            composable(PundiRoute.CATAT) {
+                // Simpan belum tersambung (T-016): sementara menutup layar.
+                QuickAddScreen(onClose = { navController.popBackStack() }, onSave = { navController.popBackStack() })
+            }
         }
     }
 }
