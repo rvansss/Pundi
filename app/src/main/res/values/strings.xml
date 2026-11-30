@@ -56,6 +56,9 @@
     <string name="history_kategori">Kategori</string>
     <string name="history_semua_kategori">Semua kategori</string>
     <string name="history_tidak_ada_hasil">Tidak ada transaksi yang cocok</string>
+    <string name="history_kosong_judul">Belum ada transaksi di %1$s</string>
+    <string name="history_kosong_isi">Catat pengeluaran pertamamu, atau bagikan bukti transaksi dari aplikasi bank/e-wallet.</string>
+    <string name="history_catat">Catat pengeluaran</string>
     <string name="history_total_bulan">Total %1$s</string>
     <string name="history_jumlah_transaksi">%1$d transaksi</string>
     <string name="history_hari_ini">Hari ini · %1$s</string>

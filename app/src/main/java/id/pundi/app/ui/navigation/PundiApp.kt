@@ -70,7 +70,10 @@ fun PundiApp(navController: NavHostController = rememberNavController()) {
             PundiTab.entries.forEach { tab ->
                 composable(tab.route) {
                     when (tab) {
-                        PundiTab.Riwayat -> HistoryScreen(onTransactionClick = { navController.navigate(PundiRoute.detail(it)) })
+                        PundiTab.Riwayat -> HistoryScreen(
+                            onTransactionClick = { navController.navigate(PundiRoute.detail(it)) },
+                            onAddTransaction = { navController.navigate(PundiRoute.CATAT) },
+                        )
                         else -> PlaceholderScreen(stringResource(tab.label))
                     }
                 }

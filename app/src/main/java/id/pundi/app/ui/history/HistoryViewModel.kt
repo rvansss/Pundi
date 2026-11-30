@@ -31,6 +31,9 @@ data class HistoryUiState(
     val categoryOptions: List<Category> = emptyList(),
 ) {
     val hasActiveFilter: Boolean get() = query.isNotBlank() || selectedCategoryId != null
+
+    /** Bulan terpilih belum punya transaksi dan tidak ada pencarian/filter yang bisa menjelaskannya (Figma D2-21). */
+    val showEmptyState: Boolean get() = groups.isEmpty() && !hasActiveFilter
 }
 
 @HiltViewModel

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -24,6 +25,7 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TextField
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -59,9 +61,13 @@ import java.time.YearMonth
 import java.time.ZoneId
 
 @Composable
-fun HistoryScreen(onTransactionClick: (String) -> Unit, viewModel: HistoryViewModel = hiltViewModel()) {
+fun HistoryScreen(
+    onTransactionClick: (String) -> Unit,
+    onAddTransaction: () -> Unit,
+    viewModel: HistoryViewModel = hiltViewModel(),
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    HistoryContent(state, viewModel::onQueryChange, viewModel::onCategorySelected, viewModel::onMonthSelected, onTransactionClick)
+    HistoryContent(state, viewModel::onQueryChange, viewModel::onCategorySelected, viewModel::onMonthSelected, onTransactionClick, onAddTransaction)
 }
 
 /** Layar Riwayat (Figma D2-10): pencarian, filter kategori, ringkasan bulan, daftar per hari. */
@@ -72,6 +78,7 @@ fun HistoryContent(
     onCategorySelected: (String?) -> Unit,
     onMonthSelected: (YearMonth) -> Unit,
     onTransactionClick: (String) -> Unit,
+    onAddTransaction: () -> Unit,
 ) {
     val zone = remember { ZoneId.systemDefault() }
     val monthsFull = stringArrayResource(R.array.bulan_lengkap).toList()
@@ -91,14 +98,20 @@ fun HistoryContent(
                 modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
             )
         }
-        item { SearchField(state.query, onQueryChange) }
+        if (!state.showEmptyState) item { SearchField(state.query, onQueryChange) }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 MonthFilter(state, monthsFull, onMonthSelected)
                 CategoryFilter(state.categoryOptions, state.selectedCategoryId, onCategorySelected)
             }
         }
-        item { SummaryCard(state.summary, monthsFull) }
+        if (state.showEmptyState) {
+            item {
+                EmptyHistory(monthLabel(state.selectedMonth, state.today, monthsFull), onAddTransaction)
+            }
+        } else {
+            item { SummaryCard(state.summary, monthsFull) }
+        }
         if (state.groups.isEmpty() && state.hasActiveFilter) {
             item {
                 Text(
@@ -112,6 +125,40 @@ fun HistoryContent(
         }
         items(state.groups, key = { it.date.toEpochDay() }) { group ->
             DaySection(group, dayHeader(group.date, state.today, dayNames, monthsShort), zone, onTransactionClick)
+        }
+    }
+}
+
+@Composable
+private fun EmptyHistory(monthName: String, onAdd: () -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(top = 56.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Box(modifier = Modifier.size(132.dp)) {
+            Box(
+                modifier = Modifier.size(120.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(painterResource(R.drawable.ic_receipt), contentDescription = null, modifier = Modifier.size(56.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
+            }
+            Box(
+                modifier = Modifier.size(40.dp).align(Alignment.BottomEnd).clip(CircleShape).background(MaterialTheme.colorScheme.secondaryContainer),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(painterResource(R.drawable.ic_nav_catat), contentDescription = null, modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
+            }
+        }
+        Text(stringResource(R.string.history_kosong_judul, monthName), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+        Text(
+            stringResource(R.string.history_kosong_isi),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+        Button(onClick = onAdd, shape = CircleShape, modifier = Modifier.fillMaxWidth().height(52.dp)) {
+            Text(stringResource(R.string.history_catat), style = MaterialTheme.typography.labelLarge)
         }
     }
 }
@@ -264,6 +311,18 @@ private fun CategoryBadge(category: Category) {
     }
 }
 
+@Preview(name = "Riwayat kosong", showBackground = true, heightDp = 800)
+@Composable
+private fun HistoryEmptyPreview() {
+    val today = LocalDate.now()
+    PundiTheme {
+        HistoryContent(
+            HistoryUiState(today, YearMonth.from(today), listOf(YearMonth.from(today)), MonthSummary(today.monthValue, 0, 0)),
+            onQueryChange = {}, onCategorySelected = {}, onMonthSelected = {}, onTransactionClick = {}, onAddTransaction = {},
+        )
+    }
+}
+
 @Preview(name = "Riwayat terang", showBackground = true, heightDp = 800)
 @Preview(name = "Riwayat gelap", showBackground = true, heightDp = 800, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
@@ -291,6 +350,7 @@ private fun HistoryPreview() {
             onCategorySelected = {},
             onMonthSelected = {},
             onTransactionClick = {},
+            onAddTransaction = {},
         )
     }
 }

@@ -113,4 +113,25 @@ class HistoryViewModelTest {
         assertEquals(listOf("o"), s.groups.flatMap { it.items }.map { it.transaction.id })
         assertFalse(s.hasActiveFilter)
     }
+
+    @Test
+    fun keadaanKosong_hanyaBilaTanpaDataDanTanpaFilter() = runTest {
+        val empty = object : HistoryRepository {
+            override fun observeItems(): Flow<List<HistoryItem>> = flowOf(emptyList())
+            override fun observeItem(id: String): Flow<HistoryItem?> = flowOf(null)
+        }
+        val vm = HistoryViewModel(ObserveHistory(empty, clock), clock)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect() }
+        assertTrue(vm.uiState.value.showEmptyState)
+
+        vm.onQueryChange("kopi") // pencarian tanpa hasil bukan keadaan kosong
+        assertFalse(vm.uiState.value.showEmptyState)
+    }
+
+    @Test
+    fun adaTransaksi_bukanKeadaanKosong() = runTest {
+        val vm = HistoryViewModel(ObserveHistory(repo, clock), clock)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect() }
+        assertFalse(vm.uiState.value.showEmptyState)
+    }
 }
