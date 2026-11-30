@@ -15,12 +15,15 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -49,9 +52,23 @@ import java.time.Instant
 import java.time.ZoneId
 
 @Composable
-fun DetailScreen(onBack: () -> Unit, onEdit: (String) -> Unit, viewModel: DetailViewModel = hiltViewModel()) {
+fun DetailScreen(
+    onBack: () -> Unit,
+    onEdit: (String) -> Unit,
+    onDeleted: (String) -> Unit,
+    onDeleteFailed: () -> Unit,
+    viewModel: DetailViewModel = hiltViewModel(),
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    DetailContent(state, onBack, onEdit)
+    LaunchedEffect(viewModel) {
+        viewModel.events.collect { event ->
+            when (event) {
+                is DetailEvent.Deleted -> onDeleted(event.id)
+                DetailEvent.DeleteFailed -> onDeleteFailed()
+            }
+        }
+    }
+    DetailContent(state, onBack, onEdit, viewModel::onDelete)
 }
 
 /**
@@ -59,7 +76,7 @@ fun DetailScreen(onBack: () -> Unit, onEdit: (String) -> Unit, viewModel: Detail
  * Badge impor, keyakinan baca, dampak anggaran, serta tombol Hapus/Ubah menyusul di tugas masing-masing.
  */
 @Composable
-fun DetailContent(state: DetailUiState, onBack: () -> Unit, onEdit: (String) -> Unit) {
+fun DetailContent(state: DetailUiState, onBack: () -> Unit, onEdit: (String) -> Unit, onDelete: () -> Unit) {
     Column(
         modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding(),
     ) {
@@ -82,13 +99,13 @@ fun DetailContent(state: DetailUiState, onBack: () -> Unit, onEdit: (String) -> 
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().padding(top = 48.dp),
             )
-            is DetailUiState.Found -> FoundContent(state.item, onEdit)
+            is DetailUiState.Found -> FoundContent(state.item, onEdit, onDelete)
         }
     }
 }
 
 @Composable
-private fun FoundContent(item: HistoryItem, onEdit: (String) -> Unit) {
+private fun FoundContent(item: HistoryItem, onEdit: (String) -> Unit, onDelete: () -> Unit) {
     val zone = remember { ZoneId.systemDefault() }
     val tx = item.transaction
     val date = remember(tx.occurredAt) { Instant.ofEpochMilli(tx.occurredAt).atZone(zone).toLocalDate() }
@@ -115,8 +132,21 @@ private fun FoundContent(item: HistoryItem, onEdit: (String) -> Unit) {
                 tx.note?.let { InfoRow(stringResource(R.string.detail_catatan), it) }
             }
         }
-        Button(onClick = { onEdit(tx.id) }, shape = CircleShape, modifier = Modifier.fillMaxWidth().height(52.dp)) {
-            Text(stringResource(R.string.detail_ubah), style = MaterialTheme.typography.labelLarge)
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+            FilledTonalButton(
+                onClick = onDelete,
+                shape = CircleShape,
+                colors = ButtonDefaults.filledTonalButtonColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.error,
+                ),
+                modifier = Modifier.weight(1f).height(52.dp),
+            ) {
+                Text(stringResource(R.string.detail_hapus), style = MaterialTheme.typography.labelLarge)
+            }
+            Button(onClick = { onEdit(tx.id) }, shape = CircleShape, modifier = Modifier.weight(1f).height(52.dp)) {
+                Text(stringResource(R.string.detail_ubah), style = MaterialTheme.typography.labelLarge)
+            }
         }
     }
 }
@@ -147,5 +177,5 @@ private fun CategoryAvatar(category: Category) {
 private fun DetailPreview() {
     val cat = Category("c", "Belanja", "shopping_bag", "#F6EBD8")
     val tx = Transaction("t", 32_500, TransactionType.EXPENSE, "c", "Sabun & camilan", System.currentTimeMillis(), 0, 0)
-    PundiTheme { DetailContent(DetailUiState.Found(HistoryItem(tx, cat)), onBack = {}, onEdit = {}) }
+    PundiTheme { DetailContent(DetailUiState.Found(HistoryItem(tx, cat)), onBack = {}, onEdit = {}, onDelete = {}) }
 }

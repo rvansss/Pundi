@@ -24,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -32,7 +33,9 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import id.pundi.app.R
 import kotlinx.coroutines.launch
+import id.pundi.app.ui.components.showUndo
 import id.pundi.app.ui.detail.DetailScreen
+import id.pundi.app.ui.detail.UndoDeleteViewModel
 import id.pundi.app.ui.edit.EditTransactionScreen
 import id.pundi.app.ui.history.HistoryScreen
 import id.pundi.app.ui.quickadd.QuickAddScreen
@@ -49,6 +52,10 @@ fun PundiApp(navController: NavHostController = rememberNavController()) {
     val failedMessage = stringResource(R.string.quickadd_gagal)
     val editSavedMessage = stringResource(R.string.edit_tersimpan)
     val editFailedMessage = stringResource(R.string.edit_gagal)
+    val deletedMessage = stringResource(R.string.detail_dihapus)
+    val undoLabel = stringResource(R.string.detail_urungkan)
+    val deleteFailedMessage = stringResource(R.string.detail_hapus_gagal)
+    val undoViewModel: UndoDeleteViewModel = hiltViewModel()
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -72,6 +79,13 @@ fun PundiApp(navController: NavHostController = rememberNavController()) {
                 DetailScreen(
                     onBack = { navController.popBackStack() },
                     onEdit = { navController.navigate(PundiRoute.edit(it)) },
+                    onDeleted = { id ->
+                        navController.popBackStack()
+                        scope.launch {
+                            if (snackbarHostState.showUndo(deletedMessage, undoLabel)) undoViewModel.undo(id)
+                        }
+                    },
+                    onDeleteFailed = { scope.launch { snackbarHostState.showSnackbar(deleteFailedMessage) } },
                 )
             }
             composable(PundiRoute.EDIT, arguments = listOf(navArgument("id") { type = NavType.StringType })) {

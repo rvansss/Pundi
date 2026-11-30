@@ -6,11 +6,17 @@ import id.pundi.app.domain.model.HistoryItem
 import id.pundi.app.domain.model.Transaction
 import id.pundi.app.domain.model.TransactionType
 import id.pundi.app.domain.repository.HistoryRepository
+import id.pundi.app.domain.usecase.DeleteTransaction
+import id.pundi.app.testing.FakeTransactionRepository
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -34,13 +40,19 @@ class DetailViewModelTest {
         override fun observeItem(id: String): Flow<HistoryItem?> = current
     }
 
+    private val txRepo = FakeTransactionRepository().apply { saved += item.transaction }
+    private val clock = Clock.fixed(Instant.ofEpochMilli(9_000L), ZoneOffset.UTC)
+
+    private fun viewModel(id: String = "t1") =
+        DetailViewModel(repo, DeleteTransaction(txRepo, clock), SavedStateHandle(mapOf(DetailViewModel.ID_ARG to id)))
+
     @Before fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
 
     @After fun tearDown() = Dispatchers.resetMain()
 
     @Test
     fun menemukanTransaksi_laluNotFoundBilaDihapus() = runTest {
-        val vm = DetailViewModel(repo, SavedStateHandle(mapOf(DetailViewModel.ID_ARG to "t1")))
+        val vm = viewModel()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect() }
         assertEquals(DetailUiState.Found(item), vm.uiState.value)
 
@@ -50,6 +62,30 @@ class DetailViewModelTest {
 
     @Test(expected = IllegalStateException::class)
     fun tanpaArgumenId_gagalJelas() {
-        DetailViewModel(repo, SavedStateHandle())
+        DetailViewModel(repo, DeleteTransaction(txRepo, clock), SavedStateHandle())
+    }
+
+    @Test
+    fun hapus_softDeleteDanEventDeleted() = runTest {
+        val vm = viewModel()
+        vm.onDelete()
+        assertEquals(DetailEvent.Deleted("t1"), vm.events.first())
+        assertTrue(txRepo.saved.isEmpty())
+        assertEquals("t1", txRepo.trash.single().id) // baris tetap ada, bisa di-undo
+    }
+
+    @Test
+    fun hapusTransaksiYangTidakAda_deleteFailed() = runTest {
+        val vm = viewModel(id = "tidak-ada")
+        vm.onDelete()
+        assertEquals(DetailEvent.DeleteFailed, vm.events.first())
+    }
+
+    @Test
+    fun hapus_galatDatabaseMenjadiDeleteFailed() = runTest {
+        val vm = viewModel()
+        txRepo.failWith = IllegalStateException("disk penuh")
+        vm.onDelete()
+        assertEquals(DetailEvent.DeleteFailed, vm.events.first())
     }
 }

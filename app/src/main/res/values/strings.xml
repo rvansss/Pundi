@@ -40,6 +40,10 @@
     <string name="edit_gagal">Gagal menyimpan perubahan. Coba lagi.</string>
 
     <string name="detail_ubah">Ubah</string>
+    <string name="detail_hapus">Hapus</string>
+    <string name="detail_dihapus">Transaksi dihapus</string>
+    <string name="detail_urungkan">Urungkan</string>
+    <string name="detail_hapus_gagal">Gagal menghapus. Coba lagi.</string>
     <string name="detail_title">Detail Transaksi</string>
     <string name="detail_kembali">Kembali</string>
     <string name="detail_kategori">Kategori</string>

@@ -19,6 +19,10 @@ class TransactionRepositoryImpl @Inject constructor(
     }
 
     override suspend fun get(id: String): Transaction? = dao.getById(id)?.toDomain()
+
+    override suspend fun softDelete(id: String, now: Long) = dao.softDelete(id, now)
+
+    override suspend fun restore(id: String, now: Long) = dao.restore(id, now)
 }
 
 private fun Transaction.toEntity() = TransactionEntity(
