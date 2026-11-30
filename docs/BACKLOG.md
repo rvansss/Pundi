@@ -5,7 +5,7 @@ Urutan dari atas ke bawah. `/next` mengerjakan tugas pertama yang belum dicentan
 Tanda `[!]` = diblokir, lihat catatan di bawah tugas. Rujukan layar: D2-xx di Figma Design 2; FR di PRD.
 
 ## M0 Fondasi
-- [ ] T-001 Dependensi inti lewat version catalog: Hilt, Room (KSP), Navigation Compose, DataStore, Lifecycle
+- [x] T-001 Dependensi inti lewat version catalog: Hilt, Room (KSP), Navigation Compose, DataStore, Lifecycle
 - [ ] T-002 Tema Sage dan Sage Dark (Color, Type Plus Jakarta Sans, Theme) dari token PRD §10
 - [ ] T-003 Util uang: formatRupiah, parseRupiahOrNull, safePerDay + unit test (skill money-format)
 - [ ] T-004 Hilt: Application + @AndroidEntryPoint MainActivity
