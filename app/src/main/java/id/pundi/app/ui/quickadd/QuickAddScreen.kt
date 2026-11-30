@@ -20,6 +20,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -66,12 +70,13 @@ fun QuickAddScreen(
         onClose = onClose,
         onKey = viewModel::onKey,
         onCategorySelected = viewModel::onCategorySelected,
+        onDateChanged = viewModel::onDateChanged,
         onNoteChanged = viewModel::onNoteChanged,
         onSave = onSave,
     )
 }
 
-/** Layar Catat Cepat (Figma D2-02). Stateless; pemilih tanggal menyusul (T-015a). */
+/** Layar Catat Cepat (Figma D2-02). Stateless. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun QuickAddContent(
@@ -79,9 +84,11 @@ fun QuickAddContent(
     onClose: () -> Unit,
     onKey: (KeypadKey) -> Unit,
     onCategorySelected: (String) -> Unit,
+    onDateChanged: (Long) -> Unit,
     onNoteChanged: (String) -> Unit,
     onSave: () -> Unit,
 ) {
+    var showDatePicker by remember { mutableStateOf(false) }
     var showNoteDialog by remember { mutableStateOf(false) }
     val zone = remember { ZoneId.systemDefault() }
     val label = dateLabel(Instant.ofEpochMilli(state.occurredAt).atZone(zone).toLocalDate(), LocalDate.now(zone))
@@ -140,7 +147,7 @@ fun QuickAddContent(
                     icon = R.drawable.ic_calendar,
                     text = if (label.isToday) stringResource(R.string.quickadd_hari_ini, label.text) else label.text,
                     modifier = Modifier.weight(1f),
-                    onClick = null,
+                    onClick = { showDatePicker = true },
                 )
                 InfoChip(
                     icon = R.drawable.ic_edit,
@@ -178,6 +185,16 @@ fun QuickAddContent(
         }
     }
 
+    if (showDatePicker) {
+        DatePickerSheet(
+            initialMillis = Instant.ofEpochMilli(state.occurredAt).atZone(zone).toLocalDate().toPickerMillis(),
+            onDismiss = { showDatePicker = false },
+            onConfirm = {
+                onDateChanged(withPickedDate(state.occurredAt, it, zone))
+                showDatePicker = false
+            },
+        )
+    }
     if (showNoteDialog) {
         NoteDialog(
             initial = state.note,
@@ -213,20 +230,38 @@ private fun CategoryChip(category: Category, selected: Boolean, onClick: () -> U
 }
 
 @Composable
-private fun InfoChip(icon: Int, text: String, modifier: Modifier, onClick: (() -> Unit)?) {
+private fun InfoChip(icon: Int, text: String, modifier: Modifier, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Row(
         modifier = modifier
             .height(40.dp)
             .clip(RoundedCornerShape(12.dp))
             .background(colors.onPrimary.copy(alpha = 0.18f))
-            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Icon(painterResource(icon), contentDescription = null, tint = colors.onPrimary, modifier = Modifier.size(18.dp))
         Text(text, style = MaterialTheme.typography.bodyMedium, color = colors.onPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DatePickerSheet(initialMillis: Long, onDismiss: () -> Unit, onConfirm: (Long) -> Unit) {
+    val pickerState = rememberDatePickerState(initialSelectedDateMillis = initialMillis)
+    DatePickerDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(
+                onClick = { pickerState.selectedDateMillis?.let(onConfirm) },
+                enabled = pickerState.selectedDateMillis != null,
+            ) { Text(stringResource(R.string.quickadd_selesai)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.quickadd_batal)) } },
+    ) {
+        DatePicker(state = pickerState)
     }
 }
 
@@ -259,7 +294,7 @@ private fun QuickAddPreview() {
                 selectedCategoryId = "1",
                 occurredAt = System.currentTimeMillis(),
             ),
-            onClose = {}, onKey = {}, onCategorySelected = {}, onNoteChanged = {}, onSave = {},
+            onClose = {}, onKey = {}, onCategorySelected = {}, onDateChanged = {}, onNoteChanged = {}, onSave = {},
         )
     }
 }

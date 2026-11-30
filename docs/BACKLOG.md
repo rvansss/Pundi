@@ -18,7 +18,7 @@ Tanda `[!]` = diblokir, lihat catatan di bawah tugas. Rujukan layar: D2-xx di Fi
 - [x] T-013 Komponen keypad + tombol 000 (stateless) + preview terang/gelap
 - [x] T-014 QuickAddViewModel + UiState (nominal, kategori, tanggal, catatan) + unit test
 - [x] T-015 Layar Catat Cepat D2-02 tersambung ke ViewModel
-- [ ] T-015a Pemilih tanggal (DatePicker) pada chip tanggal di Catat Cepat
+- [x] T-015a Pemilih tanggal (DatePicker) pada chip tanggal di Catat Cepat
 - [ ] T-016 Simpan → tutup sheet → snackbar sukses
 
 ## M2 Riwayat (FR-TRX-05..07, D2-10..12, D2-21)
