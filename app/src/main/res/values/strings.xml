@@ -7,5 +7,12 @@
     <string name="nav_laporan">Laporan</string>
     <string name="nav_catat">Catat pengeluaran</string>
 
+    <string name="category_makan_minum">Makan &amp; Minum</string>
+    <string name="category_transportasi">Transportasi</string>
+    <string name="category_belanja">Belanja</string>
+    <string name="category_hiburan">Hiburan</string>
+    <string name="category_internet_pulsa">Internet &amp; Pulsa</string>
+    <string name="category_lainnya">Lainnya</string>
+
     <string name="placeholder_segera">Segera hadir</string>
 </resources>
