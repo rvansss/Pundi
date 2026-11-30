@@ -1,0 +1,92 @@
+package id.pundi.app.ui.navigation
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Icon
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.navigation.NavDestination.Companion.hierarchy
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import id.pundi.app.R
+
+@Composable
+fun PundiApp(navController: NavHostController = rememberNavController()) {
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val destination = backStackEntry?.destination
+    val showBottomBar = PundiTab.entries.any { tab -> destination?.hierarchy?.any { it.route == tab.route } == true }
+
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        bottomBar = { if (showBottomBar) PundiBottomBar(navController) },
+    ) { innerPadding ->
+        NavHost(
+            navController = navController,
+            startDestination = PundiTab.Beranda.route,
+            modifier = Modifier.padding(innerPadding),
+        ) {
+            PundiTab.entries.forEach { tab ->
+                composable(tab.route) { PlaceholderScreen(stringResource(tab.label)) }
+            }
+            composable(PundiRoute.CATAT) { PlaceholderScreen(stringResource(R.string.nav_catat)) }
+        }
+    }
+}
+
+@Composable
+private fun PundiBottomBar(navController: NavHostController) {
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val destination = backStackEntry?.destination
+
+    NavigationBar {
+        PundiTab.entries.forEachIndexed { index, tab ->
+            if (index == PundiTab.entries.size / 2) {
+                CatatButton(onClick = { navController.navigate(PundiRoute.CATAT) })
+            }
+            NavigationBarItem(
+                selected = destination?.hierarchy?.any { it.route == tab.route } == true,
+                onClick = {
+                    navController.navigate(tab.route) {
+                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
+                },
+                icon = { Icon(painterResource(tab.icon), contentDescription = null) },
+                label = { Text(stringResource(tab.label)) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun RowScope.CatatButton(onClick: () -> Unit) {
+    Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
+        FilledIconButton(onClick = onClick) {
+            Icon(painterResource(R.drawable.ic_nav_catat), contentDescription = stringResource(R.string.nav_catat))
+        }
+    }
+}
+
+@Composable
+private fun PlaceholderScreen(title: String) {
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Text(text = title, style = MaterialTheme.typography.titleLarge)
+    }
+}
