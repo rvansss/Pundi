@@ -41,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
@@ -63,6 +64,7 @@ import java.time.ZoneId
 fun QuickAddScreen(
     onClose: () -> Unit,
     onSaved: () -> Unit,
+    onSaveFailed: () -> Unit,
     viewModel: QuickAddViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -70,6 +72,7 @@ fun QuickAddScreen(
         viewModel.events.collect { event ->
             when (event) {
                 QuickAddEvent.Saved -> onSaved()
+                QuickAddEvent.Failed -> onSaveFailed()
             }
         }
     }
@@ -99,7 +102,10 @@ fun QuickAddContent(
     var showDatePicker by remember { mutableStateOf(false) }
     var showNoteDialog by remember { mutableStateOf(false) }
     val zone = remember { ZoneId.systemDefault() }
-    val label = dateLabel(Instant.ofEpochMilli(state.occurredAt).atZone(zone).toLocalDate(), LocalDate.now(zone))
+    val monthNames = stringArrayResource(R.array.bulan_singkat).toList()
+    val label = remember(state.occurredAt, monthNames) {
+        dateLabel(Instant.ofEpochMilli(state.occurredAt).atZone(zone).toLocalDate(), LocalDate.now(zone), monthNames)
+    }
 
     Column(
         modifier = Modifier
@@ -112,7 +118,11 @@ fun QuickAddContent(
                     onClick = onClose,
                     modifier = Modifier.padding(start = 16.dp).align(Alignment.CenterStart),
                 ) {
-                    Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.quickadd_tutup))
+                    Icon(
+                        painterResource(R.drawable.ic_close),
+                        contentDescription = stringResource(R.string.quickadd_tutup),
+                        tint = MaterialTheme.colorScheme.onPrimary,
+                    )
                 }
                 Text(
                     text = stringResource(R.string.quickadd_title),

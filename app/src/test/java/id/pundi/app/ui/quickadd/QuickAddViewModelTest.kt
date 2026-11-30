@@ -34,7 +34,9 @@ private class FakeCategoryRepository(initial: List<Category>) : CategoryReposito
 
 private class FakeTransactionRepository : TransactionRepository {
     val saved = mutableListOf<Transaction>()
+    var failWith: Exception? = null
     override suspend fun add(transaction: Transaction) {
+        failWith?.let { throw it }
         saved += transaction
     }
 }
@@ -139,5 +141,19 @@ class QuickAddViewModelTest {
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect() }
         vm.onSave()
         assertTrue(txRepo.saved.isEmpty())
+    }
+
+    @Test
+    fun simpan_galatDatabaseMenjadiEventFailed_danBisaDicobaLagi() = runTest {
+        val vm = viewModel()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect() }
+        vm.onKey(KeypadKey.Digit(5))
+        txRepo.failWith = IllegalStateException("disk penuh")
+        vm.onSave()
+        assertEquals(QuickAddEvent.Failed, vm.events.first())
+        txRepo.failWith = null
+        vm.onSave()
+        assertEquals(QuickAddEvent.Saved, vm.events.first())
+        assertEquals(1, txRepo.saved.size)
     }
 }

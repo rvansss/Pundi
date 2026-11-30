@@ -41,6 +41,7 @@ fun PundiApp(navController: NavHostController = rememberNavController()) {
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val savedMessage = stringResource(R.string.quickadd_tersimpan)
+    val failedMessage = stringResource(R.string.quickadd_gagal)
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -62,6 +63,7 @@ fun PundiApp(navController: NavHostController = rememberNavController()) {
                         navController.popBackStack()
                         scope.launch { snackbarHostState.showSnackbar(savedMessage) }
                     },
+                    onSaveFailed = { scope.launch { snackbarHostState.showSnackbar(failedMessage) } },
                 )
             }
         }
