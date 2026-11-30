@@ -1,7 +1,10 @@
 package id.pundi.app.ui.quickadd
 
 import id.pundi.app.domain.model.Category
+import id.pundi.app.domain.model.Transaction
 import id.pundi.app.domain.repository.CategoryRepository
+import id.pundi.app.domain.repository.TransactionRepository
+import id.pundi.app.domain.usecase.AddTransaction
 import id.pundi.app.ui.components.KeypadKey
 import java.time.Clock
 import java.time.Instant
@@ -11,6 +14,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -28,6 +32,13 @@ private class FakeCategoryRepository(initial: List<Category>) : CategoryReposito
     override fun observeActive(): Flow<List<Category>> = categories
 }
 
+private class FakeTransactionRepository : TransactionRepository {
+    val saved = mutableListOf<Transaction>()
+    override suspend fun add(transaction: Transaction) {
+        saved += transaction
+    }
+}
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class QuickAddViewModelTest {
     private val makan = Category("c1", "Makan & Minum", "restaurant", "#DDE8DC")
@@ -38,8 +49,10 @@ class QuickAddViewModelTest {
 
     @After fun tearDown() = Dispatchers.resetMain()
 
+    private val txRepo = FakeTransactionRepository()
+
     private fun viewModel(repo: FakeCategoryRepository = FakeCategoryRepository(listOf(makan, transport))) =
-        QuickAddViewModel(repo, clock)
+        QuickAddViewModel(repo, AddTransaction(txRepo, clock), clock)
 
     @Test
     fun keadaanAwal_nominalNolDanTidakBisaSimpan() = runTest {
@@ -100,5 +113,31 @@ class QuickAddViewModelTest {
         vm.onKey(KeypadKey.Digit(5))
         assertEquals(null, vm.uiState.value.selectedCategoryId)
         assertFalse(vm.uiState.value.canSave)
+    }
+
+    @Test
+    fun simpan_menyimpanTransaksiDanMengirimEventSaved() = runTest {
+        val vm = viewModel()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect() }
+        vm.onKey(KeypadKey.Digit(4))
+        vm.onKey(KeypadKey.Digit(5))
+        vm.onKey(KeypadKey.TripleZero)
+        vm.onCategorySelected("c2")
+        vm.onNoteChanged("bensin")
+        vm.onSave()
+        assertEquals(QuickAddEvent.Saved, vm.events.first())
+        val tx = txRepo.saved.single()
+        assertEquals(45_000L, tx.amount)
+        assertEquals("c2", tx.categoryId)
+        assertEquals("bensin", tx.note)
+        assertEquals(7_000L, tx.occurredAt)
+    }
+
+    @Test
+    fun simpan_tanpaNominalTidakMenyimpan() = runTest {
+        val vm = viewModel()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect() }
+        vm.onSave()
+        assertTrue(txRepo.saved.isEmpty())
     }
 }

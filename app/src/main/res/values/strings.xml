@@ -24,6 +24,7 @@
     <string name="quickadd_batal">Batal</string>
     <string name="quickadd_bagikan">Punya bukti dari bank/e-wallet? Bagikan ke Pundi</string>
     <string name="quickadd_simpan">Simpan</string>
+    <string name="quickadd_tersimpan">Pengeluaran tersimpan</string>
 
     <string name="keypad_hapus">Hapus angka</string>
 
