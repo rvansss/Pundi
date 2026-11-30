@@ -1,0 +1,39 @@
+package id.pundi.app.data.local
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Update
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface TransactionDao {
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(transaction: TransactionEntity)
+
+    @Update
+    suspend fun update(transaction: TransactionEntity)
+
+    @Query("SELECT * FROM `transaction` WHERE id = :id AND deleted_at IS NULL")
+    suspend fun getById(id: String): TransactionEntity?
+
+    @Query(
+        "SELECT * FROM `transaction` WHERE deleted_at IS NULL " +
+            "AND occurred_at >= :fromMillis AND occurred_at < :toMillis ORDER BY occurred_at DESC",
+    )
+    fun observeBetween(fromMillis: Long, toMillis: Long): Flow<List<TransactionEntity>>
+
+    @Query(
+        "SELECT COALESCE(SUM(amount), 0) FROM `transaction` WHERE deleted_at IS NULL " +
+            "AND type = :type AND occurred_at >= :fromMillis AND occurred_at < :toMillis",
+    )
+    fun observeTotal(type: String, fromMillis: Long, toMillis: Long): Flow<Long>
+
+    @Query("UPDATE `transaction` SET deleted_at = :now, updated_at = :now WHERE id = :id")
+    suspend fun softDelete(id: String, now: Long)
+
+    /** Undo: batalkan soft delete. */
+    @Query("UPDATE `transaction` SET deleted_at = NULL, updated_at = :now WHERE id = :id")
+    suspend fun restore(id: String, now: Long)
+}
