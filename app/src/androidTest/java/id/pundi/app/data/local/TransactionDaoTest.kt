@@ -64,6 +64,15 @@ class TransactionDaoTest {
     }
 
     @Test
+    fun observeWithCategory_returnsItemThenNullAfterSoftDelete() = runBlocking {
+        val dao = db.transactionDao()
+        dao.upsert(tx("a", 25_000, 100))
+        assertEquals("Makan", dao.observeWithCategory("a").first()?.category?.name)
+        dao.softDelete("a", 500)
+        assertNull(dao.observeWithCategory("a").first())
+    }
+
+    @Test
     fun activeCategories_excludeArchivedAndDeleted() = runBlocking {
         val dao = db.categoryDao()
         dao.insert(CategoryEntity("c2", "Arsip", "i", "#000000", "EXPENSE", 1, false, 5, 1, 1))

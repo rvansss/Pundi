@@ -36,6 +36,10 @@ interface TransactionDao {
     @Query("SELECT * FROM `transaction` WHERE deleted_at IS NULL ORDER BY occurred_at DESC, created_at DESC")
     fun observeAllWithCategory(): Flow<List<TransactionWithCategory>>
 
+    @Transaction
+    @Query("SELECT * FROM `transaction` WHERE id = :id AND deleted_at IS NULL")
+    fun observeWithCategory(id: String): Flow<TransactionWithCategory?>
+
     @Query("UPDATE `transaction` SET deleted_at = :now, updated_at = :now WHERE id = :id")
     suspend fun softDelete(id: String, now: Long)
 

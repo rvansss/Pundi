@@ -24,12 +24,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import id.pundi.app.R
 import kotlinx.coroutines.launch
+import id.pundi.app.ui.detail.DetailScreen
 import id.pundi.app.ui.history.HistoryScreen
 import id.pundi.app.ui.quickadd.QuickAddScreen
 
@@ -57,10 +60,13 @@ fun PundiApp(navController: NavHostController = rememberNavController()) {
             PundiTab.entries.forEach { tab ->
                 composable(tab.route) {
                     when (tab) {
-                        PundiTab.Riwayat -> HistoryScreen()
+                        PundiTab.Riwayat -> HistoryScreen(onTransactionClick = { navController.navigate(PundiRoute.detail(it)) })
                         else -> PlaceholderScreen(stringResource(tab.label))
                     }
                 }
+            }
+            composable(PundiRoute.DETAIL, arguments = listOf(navArgument("id") { type = NavType.StringType })) {
+                DetailScreen(onBack = { navController.popBackStack() })
             }
             composable(PundiRoute.CATAT) {
                 QuickAddScreen(

@@ -29,6 +29,14 @@
 
     <string name="keypad_hapus">Hapus angka</string>
 
+    <string name="detail_title">Detail Transaksi</string>
+    <string name="detail_kembali">Kembali</string>
+    <string name="detail_kategori">Kategori</string>
+    <string name="detail_tanggal">Tanggal</string>
+    <string name="detail_jam">Jam</string>
+    <string name="detail_catatan">Catatan</string>
+    <string name="detail_tidak_ditemukan">Transaksi tidak ditemukan</string>
+
     <string name="history_cari">Cari transaksi atau catatan</string>
     <string name="history_kategori">Kategori</string>
     <string name="history_semua_kategori">Semua kategori</string>

@@ -62,4 +62,15 @@ class HistoryFormatTest {
         assertEquals("November", monthLabel(YearMonth.of(2026, 11), today, penuh))
         assertEquals("Desember 2025", monthLabel(YearMonth.of(2025, 12), today, penuh))
     }
+
+    @Test
+    fun nominalBertanda() {
+        assertEquals("-Rp 32.500", formatSigned(32_500, TransactionType.EXPENSE))
+        assertEquals("+Rp 500.000", formatSigned(500_000, TransactionType.INCOME))
+    }
+
+    @Test
+    fun tanggalPenuhSelaluDenganTahun() {
+        assertEquals("Rab, 18 Nov 2026", formatFullDate(LocalDate.of(2026, 11, 18), hari, bulan))
+    }
 }

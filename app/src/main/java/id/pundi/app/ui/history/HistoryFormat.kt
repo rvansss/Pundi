@@ -3,6 +3,7 @@ package id.pundi.app.ui.history
 import id.pundi.app.domain.model.DayGroup
 import id.pundi.app.domain.model.TransactionType
 import id.pundi.app.ui.quickadd.dateLabel
+import id.pundi.app.util.formatRupiah
 import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
@@ -48,3 +49,11 @@ fun monthLabel(month: YearMonth, today: LocalDate, monthNames: List<String>): St
     val name = monthNames[month.monthValue - 1]
     return if (month.year == today.year) name else "$name ${month.year}"
 }
+
+/** "-Rp 45.000" untuk pengeluaran, "+Rp 500.000" untuk pemasukan. */
+fun formatSigned(amount: Long, type: TransactionType): String =
+    if (type == TransactionType.EXPENSE) (-amount).formatRupiah() else "+" + amount.formatRupiah()
+
+/** "Rab, 18 Nov 2026" (tahun selalu ditulis), untuk layar detail. */
+fun formatFullDate(date: LocalDate, dayNames: List<String>, monthNames: List<String>): String =
+    "${dayNames[date.dayOfWeek.value - 1]}, ${date.dayOfMonth} ${monthNames[date.monthValue - 1]} ${date.year}"

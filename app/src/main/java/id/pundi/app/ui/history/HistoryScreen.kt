@@ -2,6 +2,7 @@ package id.pundi.app.ui.history
 
 import android.content.res.Configuration
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,6 +38,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -57,9 +59,9 @@ import java.time.YearMonth
 import java.time.ZoneId
 
 @Composable
-fun HistoryScreen(viewModel: HistoryViewModel = hiltViewModel()) {
+fun HistoryScreen(onTransactionClick: (String) -> Unit, viewModel: HistoryViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    HistoryContent(state, viewModel::onQueryChange, viewModel::onCategorySelected, viewModel::onMonthSelected)
+    HistoryContent(state, viewModel::onQueryChange, viewModel::onCategorySelected, viewModel::onMonthSelected, onTransactionClick)
 }
 
 /** Layar Riwayat (Figma D2-10): pencarian, filter kategori, ringkasan bulan, daftar per hari. */
@@ -69,6 +71,7 @@ fun HistoryContent(
     onQueryChange: (String) -> Unit,
     onCategorySelected: (String?) -> Unit,
     onMonthSelected: (YearMonth) -> Unit,
+    onTransactionClick: (String) -> Unit,
 ) {
     val zone = remember { ZoneId.systemDefault() }
     val monthsFull = stringArrayResource(R.array.bulan_lengkap).toList()
@@ -108,7 +111,7 @@ fun HistoryContent(
             }
         }
         items(state.groups, key = { it.date.toEpochDay() }) { group ->
-            DaySection(group, dayHeader(group.date, state.today, dayNames, monthsShort), zone)
+            DaySection(group, dayHeader(group.date, state.today, dayNames, monthsShort), zone, onTransactionClick)
         }
     }
 }
@@ -208,7 +211,7 @@ private fun SummaryCard(summary: MonthSummary, monthsFull: List<String>) {
 }
 
 @Composable
-private fun DaySection(group: DayGroup, header: DayHeader, zone: ZoneId) {
+private fun DaySection(group: DayGroup, header: DayHeader, zone: ZoneId, onTransactionClick: (String) -> Unit) {
     val title = when (header.relative) {
         RelativeDay.Today -> stringResource(R.string.history_hari_ini, header.text)
         RelativeDay.Yesterday -> stringResource(R.string.history_kemarin, header.text)
@@ -221,22 +224,22 @@ private fun DaySection(group: DayGroup, header: DayHeader, zone: ZoneId) {
         }
         Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                group.items.forEach { TransactionRow(it, zone) }
+                group.items.forEach { TransactionRow(it, zone, onClick = { onTransactionClick(it.transaction.id) }) }
             }
         }
     }
 }
 
 @Composable
-private fun TransactionRow(item: HistoryItem, zone: ZoneId) {
+private fun TransactionRow(item: HistoryItem, zone: ZoneId, onClick: () -> Unit) {
     val tx = item.transaction
     val title = tx.note ?: item.category.name
     val time = formatTime(tx.occurredAt, zone)
     val subtitle = if (tx.note != null) "${item.category.name} · $time" else time
-    val signed = if (tx.type == TransactionType.EXPENSE) (-tx.amount).formatRupiah() else "+" + tx.amount.formatRupiah()
+    val signed = formatSigned(tx.amount, tx.type)
 
     Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+        modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -287,6 +290,7 @@ private fun HistoryPreview() {
             onQueryChange = {},
             onCategorySelected = {},
             onMonthSelected = {},
+            onTransactionClick = {},
         )
     }
 }

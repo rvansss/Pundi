@@ -72,6 +72,7 @@ class ObserveHistoryTest {
     fun useCaseMemakaiZonaDariClock() = runBlocking {
         val repo = object : HistoryRepository {
             override fun observeItems(): Flow<List<HistoryItem>> = flowOf(listOf(item("a", d19, 0, 1, 10_000)))
+            override fun observeItem(id: String): Flow<HistoryItem?> = flowOf(null)
         }
         val groups = ObserveHistory(repo, Clock.system(wib))().first()
         assertEquals(d19, groups.single().date)

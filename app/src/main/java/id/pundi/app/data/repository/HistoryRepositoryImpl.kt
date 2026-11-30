@@ -16,6 +16,9 @@ class HistoryRepositoryImpl @Inject constructor(
 ) : HistoryRepository {
     override fun observeItems(): Flow<List<HistoryItem>> =
         dao.observeAllWithCategory().map { rows -> rows.map { it.toHistoryItem() } }
+
+    override fun observeItem(id: String): Flow<HistoryItem?> =
+        dao.observeWithCategory(id).map { it?.toHistoryItem() }
 }
 
 private fun TransactionWithCategory.toHistoryItem() = HistoryItem(

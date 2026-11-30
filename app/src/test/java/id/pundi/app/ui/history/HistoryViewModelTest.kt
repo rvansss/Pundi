@@ -42,6 +42,7 @@ class HistoryViewModelTest {
         override fun observeItems(): Flow<List<HistoryItem>> = flowOf(
             listOf(item("a", makan, "Warung Bu Sri", 45_000), item("b", transport, "Ojek online", 25_000)),
         )
+        override fun observeItem(id: String): Flow<HistoryItem?> = flowOf(null)
     }
 
     @Before fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -95,6 +96,7 @@ class HistoryViewModelTest {
                     HistoryItem(Transaction("o", 99_000, TransactionType.EXPENSE, "c1", null, oct, 0, 0), makan),
                 ),
             )
+            override fun observeItem(id: String): Flow<HistoryItem?> = flowOf(null)
         }
         val vm = HistoryViewModel(ObserveHistory(twoMonths, clock), clock)
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect() }
