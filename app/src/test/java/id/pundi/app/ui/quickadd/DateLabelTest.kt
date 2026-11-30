@@ -8,20 +8,21 @@ import org.junit.Test
 
 class DateLabelTest {
     private val today = LocalDate.of(2026, 11, 19)
+    private val bulan = listOf("Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des")
 
     @Test
     fun hariIni() {
-        assertEquals(DateLabel(true, "19 Nov"), dateLabel(today, today))
+        assertEquals(DateLabel(true, "19 Nov"), dateLabel(today, today, bulan))
     }
 
     @Test
     fun hariLainDiTahunSama() {
-        assertEquals(DateLabel(false, "5 Mei"), dateLabel(LocalDate.of(2026, 5, 5), today))
+        assertEquals(DateLabel(false, "5 Mei"), dateLabel(LocalDate.of(2026, 5, 5), today, bulan))
     }
 
     @Test
     fun tahunLainMenyertakanTahun() {
-        assertEquals(DateLabel(false, "31 Des 2025"), dateLabel(LocalDate.of(2025, 12, 31), today))
+        assertEquals(DateLabel(false, "31 Des 2025"), dateLabel(LocalDate.of(2025, 12, 31), today, bulan))
     }
 
     @Test

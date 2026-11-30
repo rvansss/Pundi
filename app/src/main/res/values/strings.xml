@@ -25,8 +25,24 @@
     <string name="quickadd_bagikan">Punya bukti dari bank/e-wallet? Bagikan ke Pundi</string>
     <string name="quickadd_simpan">Simpan</string>
     <string name="quickadd_tersimpan">Pengeluaran tersimpan</string>
+    <string name="quickadd_gagal">Gagal menyimpan. Coba lagi.</string>
 
     <string name="keypad_hapus">Hapus angka</string>
 
     <string name="placeholder_segera">Segera hadir</string>
+
+    <string-array name="bulan_singkat">
+        <item>Jan</item>
+        <item>Feb</item>
+        <item>Mar</item>
+        <item>Apr</item>
+        <item>Mei</item>
+        <item>Jun</item>
+        <item>Jul</item>
+        <item>Agu</item>
+        <item>Sep</item>
+        <item>Okt</item>
+        <item>Nov</item>
+        <item>Des</item>
+    </string-array>
 </resources>

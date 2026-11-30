@@ -9,6 +9,7 @@ import id.pundi.app.domain.usecase.AddTransactionResult
 import id.pundi.app.ui.components.KeypadKey
 import java.time.Clock
 import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,6 +24,7 @@ import kotlinx.coroutines.launch
 /** Kejadian sekali-pakai untuk layar. */
 sealed interface QuickAddEvent {
     data object Saved : QuickAddEvent
+    data object Failed : QuickAddEvent
 }
 
 /** Input pengguna yang belum tergabung dengan daftar kategori dari database. */
@@ -77,7 +79,11 @@ class QuickAddViewModel @Inject constructor(
                     occurredAt = state.occurredAt,
                     note = state.note,
                 )
-                if (result is AddTransactionResult.Success) _events.send(QuickAddEvent.Saved)
+                _events.send(if (result is AddTransactionResult.Success) QuickAddEvent.Saved else QuickAddEvent.Failed)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _events.send(QuickAddEvent.Failed)
             } finally {
                 saving = false
             }
