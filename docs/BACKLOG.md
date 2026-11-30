@@ -16,7 +16,7 @@ Tanda `[!]` = diblokir, lihat catatan di bawah tugas. Rujukan layar: D2-xx di Fi
 - [x] T-011 Seed kategori bawaan saat pertama dipasang (daftar 6 aktif dari Design 2)
 - [x] T-012 TransactionRepository + use case AddTransaction + unit test
 - [x] T-013 Komponen keypad + tombol 000 (stateless) + preview terang/gelap
-- [ ] T-014 QuickAddViewModel + UiState (nominal, kategori, tanggal, catatan) + unit test
+- [x] T-014 QuickAddViewModel + UiState (nominal, kategori, tanggal, catatan) + unit test
 - [ ] T-015 Layar Catat Cepat D2-02 tersambung ke ViewModel
 - [ ] T-016 Simpan → tutup sheet → snackbar sukses
 

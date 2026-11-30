@@ -1,0 +1,49 @@
+package id.pundi.app.ui.quickadd
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import id.pundi.app.domain.repository.CategoryRepository
+import id.pundi.app.ui.components.KeypadKey
+import java.time.Clock
+import javax.inject.Inject
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+
+/** Input pengguna yang belum tergabung dengan daftar kategori dari database. */
+private data class Input(
+    val amount: Long,
+    val selectedCategoryId: String?,
+    val occurredAt: Long,
+    val note: String,
+)
+
+@HiltViewModel
+class QuickAddViewModel @Inject constructor(
+    categoryRepository: CategoryRepository,
+    clock: Clock,
+) : ViewModel() {
+    private val input = MutableStateFlow(
+        Input(amount = 0, selectedCategoryId = null, occurredAt = clock.millis(), note = ""),
+    )
+
+    val uiState: StateFlow<QuickAddUiState> =
+        combine(categoryRepository.observeActive(), input) { categories, input ->
+            // Kategori pertama terpilih otomatis agar Quick Add cukup ≤ 3 ketukan.
+            val selected = input.selectedCategoryId?.takeIf { id -> categories.any { it.id == id } }
+                ?: categories.firstOrNull()?.id
+            QuickAddUiState(input.amount, categories, selected, input.occurredAt, input.note)
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), QuickAddUiState(occurredAt = input.value.occurredAt))
+
+    fun onKey(key: KeypadKey) = input.update { it.copy(amount = it.amount.applyKey(key)) }
+
+    fun onCategorySelected(id: String) = input.update { it.copy(selectedCategoryId = id) }
+
+    fun onDateChanged(occurredAt: Long) = input.update { it.copy(occurredAt = occurredAt) }
+
+    fun onNoteChanged(note: String) = input.update { it.copy(note = note) }
+}
