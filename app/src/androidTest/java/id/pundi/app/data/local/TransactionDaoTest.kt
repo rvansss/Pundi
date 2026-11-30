@@ -1,0 +1,61 @@
+package id.pundi.app.data.local
+
+import androidx.room.Room
+import androidx.test.platform.app.InstrumentationRegistry
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Before
+import org.junit.Test
+
+class TransactionDaoTest {
+    private lateinit var db: PundiDatabase
+
+    @Before
+    fun setUp() {
+        val ctx = InstrumentationRegistry.getInstrumentation().targetContext
+        db = Room.inMemoryDatabaseBuilder(ctx, PundiDatabase::class.java).build()
+        runBlocking {
+            db.categoryDao().insert(
+                CategoryEntity("c1", "Makan", "restaurant", "#7A9E7E", "EXPENSE", 0, true, null, 1, 1),
+            )
+        }
+    }
+
+    @After
+    fun tearDown() = db.close()
+
+    private fun tx(id: String, amount: Long, at: Long) =
+        TransactionEntity(id, amount, "EXPENSE", "c1", null, at, at, at)
+
+    @Test
+    fun insertAndQueryRange_sumsLong() = runBlocking {
+        val dao = db.transactionDao()
+        dao.upsert(tx("a", 25_000, 100))
+        dao.upsert(tx("b", 3_000_000_000L, 200))
+        dao.upsert(tx("c", 1_000, 300))
+        assertEquals(listOf("b", "a"), dao.observeBetween(0, 300).first().map { it.id })
+        assertEquals(3_000_025_000L, dao.observeTotal("EXPENSE", 0, 300).first())
+    }
+
+    @Test
+    fun softDelete_hidesAndRestoreBringsBack() = runBlocking {
+        val dao = db.transactionDao()
+        dao.upsert(tx("a", 25_000, 100))
+        dao.softDelete("a", 500)
+        assertNull(dao.getById("a"))
+        assertEquals(0L, dao.observeTotal("EXPENSE", 0, 1000).first())
+        dao.restore("a", 600)
+        assertEquals(25_000L, dao.getById("a")?.amount)
+    }
+
+    @Test
+    fun activeCategories_excludeArchivedAndDeleted() = runBlocking {
+        val dao = db.categoryDao()
+        dao.insert(CategoryEntity("c2", "Arsip", "i", "#000000", "EXPENSE", 1, false, 5, 1, 1))
+        dao.insert(CategoryEntity("c3", "Hapus", "i", "#000000", "EXPENSE", 2, false, null, 1, 1, 5))
+        assertEquals(listOf("c1"), dao.observeActive().first().map { it.id })
+    }
+}
