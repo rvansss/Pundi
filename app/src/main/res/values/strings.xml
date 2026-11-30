@@ -14,6 +14,17 @@
     <string name="category_internet_pulsa">Internet &amp; Pulsa</string>
     <string name="category_lainnya">Lainnya</string>
 
+    <string name="quickadd_title">Catat Pengeluaran</string>
+    <string name="quickadd_tutup">Tutup</string>
+    <string name="quickadd_nominal">Nominal</string>
+    <string name="quickadd_hari_ini">Hari ini, %1$s</string>
+    <string name="quickadd_tambah_catatan">Tambah catatan</string>
+    <string name="quickadd_catatan">Catatan</string>
+    <string name="quickadd_selesai">Selesai</string>
+    <string name="quickadd_batal">Batal</string>
+    <string name="quickadd_bagikan">Punya bukti dari bank/e-wallet? Bagikan ke Pundi</string>
+    <string name="quickadd_simpan">Simpan</string>
+
     <string name="keypad_hapus">Hapus angka</string>
 
     <string name="placeholder_segera">Segera hadir</string>
