@@ -42,7 +42,7 @@ Tanda `[!]` = diblokir, lihat catatan di bawah tugas. Rujukan layar: D2-xx di Fi
 - [x] T-035 Use case atur batas anggaran + salin bulan lalu (repo tulis) + tes
 - [x] T-035a Layar Atur Anggaran D2-16 (UI + ViewModel) dan sambungkan tombol Atur di Anggaran
 - [x] T-036 Use case ObserveHome: salam, ringkasan anggaran, 3 transaksi terakhir + tes
-- [ ] T-036a Layar Beranda D2-01 (hero, aksi cepat, transaksi terakhir) + HomeViewModel + navigasi. Tanpa nama pengguna, lonceng, dan banner impor (menunggu M6/onboarding); tombol Impor menunggu M6
+- [x] T-036a Layar Beranda D2-01 (hero, aksi cepat, transaksi terakhir) + HomeViewModel + navigasi. Tanpa nama pengguna, lonceng, dan banner impor (menunggu M6/onboarding); tombol Impor menunggu M6
 
 ## M4 Kategori (FR-CAT-01..03, D2-14..15)
 - [ ] T-040 Kelola Kategori D2-14 (urutkan, arsipkan)

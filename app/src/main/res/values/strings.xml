@@ -137,4 +137,19 @@
     <string name="budget_edit_simpan">Simpan anggaran</string>
     <string name="budget_edit_tersimpan">Anggaran tersimpan</string>
     <string name="budget_edit_gagal">Anggaran gagal disimpan</string>
+    <string name="home_salam_pagi">Selamat pagi</string>
+    <string name="home_salam_siang">Selamat siang</string>
+    <string name="home_salam_sore">Selamat sore</string>
+    <string name="home_salam_malam">Selamat malam</string>
+    <string name="home_sisa_anggaran">Sisa anggaran %1$s</string>
+    <string name="home_terpakai">%1$s terpakai</string>
+    <string name="home_hari_lagi">%1$d hari lagi</string>
+    <string name="home_aman_per_hari">Aman dipakai %1$s/hari</string>
+    <string name="home_terlampaui">Anggaran terlampaui</string>
+    <string name="home_kosong_judul">Belum ada anggaran</string>
+    <string name="home_kosong_isi">Atur batas per kategori untuk melihat sisa anggaranmu di sini.</string>
+    <string name="home_aksi_catat">Catat</string>
+    <string name="home_terakhir">Transaksi terakhir</string>
+    <string name="home_lihat_semua">Lihat semua</string>
+    <string name="home_belum_transaksi">Belum ada transaksi</string>
 </resources>
