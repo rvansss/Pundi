@@ -94,4 +94,18 @@ class TransactionDaoTest {
         val rows = dao.observeExpenseByCategory(100, 300).first().associate { it.categoryId to it.total }
         assertEquals(mapOf("c1" to 3_000_025_000L, "c2" to 7_000L), rows)
     }
+
+    @Test
+    fun observeAll_includesArchived_excludesDeleted_andReorderAndArchiveWork() = runBlocking {
+        val dao = db.categoryDao()
+        dao.insert(CategoryEntity("c2", "B", "i", "#000000", "EXPENSE", 1, false, null, 1, 1))
+        dao.insert(CategoryEntity("c3", "C", "i", "#000000", "EXPENSE", 2, false, null, 1, 1, 5))
+        dao.reorder(listOf("c2", "c1"), now = 10)
+        assertEquals(listOf("c2", "c1"), dao.observeAll().first().map { it.id })
+        dao.setArchivedAt("c2", 20, now = 20)
+        assertEquals(listOf("c1"), dao.observeActive().first().map { it.id })
+        assertEquals(listOf("c2", "c1"), dao.observeAll().first().map { it.id })
+        dao.setArchivedAt("c2", null, now = 30)
+        assertEquals(listOf("c2", "c1"), dao.observeActive().first().map { it.id })
+    }
 }

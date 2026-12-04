@@ -1,6 +1,7 @@
 package id.pundi.app.ui.quickadd
 
 import id.pundi.app.domain.model.Category
+import id.pundi.app.domain.model.ManagedCategory
 import id.pundi.app.domain.repository.CategoryRepository
 import id.pundi.app.testing.FakeTransactionRepository
 import id.pundi.app.domain.usecase.AddTransaction
@@ -29,6 +30,9 @@ import org.junit.Test
 private class FakeCategoryRepository(initial: List<Category>) : CategoryRepository {
     val categories = MutableStateFlow(initial)
     override fun observeActive(): Flow<List<Category>> = categories
+    override fun observeAll(): Flow<List<ManagedCategory>> = TODO("tidak dipakai")
+    override suspend fun reorder(idsInOrder: List<String>) = TODO("tidak dipakai")
+    override suspend fun setArchived(id: String, archived: Boolean) = TODO("tidak dipakai")
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
