@@ -43,6 +43,7 @@ import id.pundi.app.ui.category.KelolaKategoriScreen
 import id.pundi.app.ui.history.HistoryScreen
 import id.pundi.app.ui.report.ReportScreen
 import id.pundi.app.ui.home.HomeScreen
+import id.pundi.app.ui.importer.ReadingReceiptScreen
 import id.pundi.app.ui.quickadd.QuickAddScreen
 
 @Composable
@@ -130,6 +131,14 @@ fun PundiApp(navController: NavHostController = rememberNavController()) {
                 KelolaKategoriScreen(
                     onBack = { navController.popBackStack() },
                     onMessage = { scope.launch { snackbarHostState.showSnackbar(it) } },
+                )
+            }
+            composable(PundiRoute.MEMBACA_BUKTI) {
+                // Placeholder: D2-05 (konfirmasi) dan D2-22 (tidak terbaca) mengganti dua callback ini.
+                ReadingReceiptScreen(
+                    onClose = { navController.popBackStack() },
+                    onSelesai = { navController.popBackStack() },
+                    onTidakTerbaca = { navController.popBackStack() },
                 )
             }
             composable(PundiRoute.CATAT) {

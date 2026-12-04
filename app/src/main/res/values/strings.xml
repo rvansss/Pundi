@@ -201,4 +201,8 @@
     <string name="laporan_per_kategori">Per kategori</string>
     <string name="laporan_grafik_item">%1$s, %2$s</string>
     <string name="laporan_kategori_cd">%1$s, %2$s, %3$d%% dari total</string>
+    <string name="membaca_judul">Membaca bukti…</string>
+    <string name="membaca_isi">Bukti dibaca di perangkatmu dan tidak dikirim ke mana pun.</string>
+    <string name="membaca_cd">Sedang membaca bukti</string>
+    <string name="membaca_tutup">Batal membaca bukti</string>
 </resources>
