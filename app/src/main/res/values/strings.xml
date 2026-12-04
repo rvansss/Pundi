@@ -152,4 +152,20 @@
     <string name="home_terakhir">Transaksi terakhir</string>
     <string name="home_lihat_semua">Lihat semua</string>
     <string name="home_belum_transaksi">Belum ada transaksi</string>
+    <string name="kategori_judul">Kelola Kategori</string>
+    <string name="kategori_petunjuk">Tekan lama lalu geser untuk mengubah urutan.</string>
+    <string name="kategori_disembunyikan">Disembunyikan</string>
+    <string name="kategori_tampilkan">Tampilkan</string>
+    <string name="kategori_tambah">+ Tambah kategori</string>
+    <string name="kategori_anggaran_bulan">Anggaran %1$s/bulan</string>
+    <string name="kategori_belum_anggaran">Belum ada anggaran</string>
+    <string name="kategori_bawaan">Kategori bawaan</string>
+    <string name="kategori_kustom">Kategori kustom</string>
+    <string name="kategori_sembunyikan">Sembunyikan</string>
+    <string name="kategori_sembunyikan_judul">Sembunyikan %1$s?</string>
+    <string name="kategori_sembunyikan_isi">Riwayat transaksinya tetap ada. Kamu bisa menampilkannya lagi kapan saja.</string>
+    <string name="kategori_batal">Batal</string>
+    <string name="kategori_minimal_satu">Minimal satu kategori harus aktif</string>
+    <string name="kategori_naikkan">Naikkan</string>
+    <string name="kategori_turunkan">Turunkan</string>
 </resources>

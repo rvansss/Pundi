@@ -15,6 +15,7 @@ enum class PundiTab(val route: String, @StringRes val label: Int, @DrawableRes v
 object PundiRoute {
     const val CATAT = "catat"
     const val ATUR_ANGGARAN = "anggaran/atur"
+    const val KELOLA_KATEGORI = "kategori/kelola"
     const val DETAIL = "detail/{id}"
 
     fun detail(id: String) = "detail/$id"
