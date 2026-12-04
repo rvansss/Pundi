@@ -43,6 +43,7 @@ import id.pundi.app.ui.category.KelolaKategoriScreen
 import id.pundi.app.ui.history.HistoryScreen
 import id.pundi.app.ui.report.ReportScreen
 import id.pundi.app.ui.home.HomeScreen
+import id.pundi.app.ui.importer.ConfirmReceiptScreen
 import id.pundi.app.ui.importer.ReadingReceiptScreen
 import id.pundi.app.ui.quickadd.QuickAddScreen
 
@@ -134,11 +135,26 @@ fun PundiApp(navController: NavHostController = rememberNavController()) {
                 )
             }
             composable(PundiRoute.MEMBACA_BUKTI) {
-                // Placeholder: D2-05 (konfirmasi) dan D2-22 (tidak terbaca) mengganti dua callback ini.
+                // Placeholder: D2-22 (tidak terbaca) mengganti callback onTidakTerbaca.
                 ReadingReceiptScreen(
                     onClose = { navController.popBackStack() },
-                    onSelesai = { navController.popBackStack() },
+                    onSelesai = {
+                        navController.navigate(PundiRoute.KONFIRMASI_IMPOR) {
+                            popUpTo(PundiRoute.MEMBACA_BUKTI) { inclusive = true }
+                        }
+                    },
                     onTidakTerbaca = { navController.popBackStack() },
+                )
+            }
+            composable(PundiRoute.KONFIRMASI_IMPOR) {
+                // Placeholder: D2-06 (tersimpan) menggantikan kembali-saja setelah simpan.
+                ConfirmReceiptScreen(
+                    onClose = { navController.popBackStack() },
+                    onSaved = {
+                        navController.popBackStack()
+                        scope.launch { snackbarHostState.showSnackbar(savedMessage) }
+                    },
+                    onSaveFailed = { scope.launch { snackbarHostState.showSnackbar(failedMessage) } },
                 )
             }
             composable(PundiRoute.CATAT) {

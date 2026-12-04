@@ -17,6 +17,7 @@ object PundiRoute {
     const val ATUR_ANGGARAN = "anggaran/atur"
     const val KELOLA_KATEGORI = "kategori/kelola"
     const val MEMBACA_BUKTI = "impor/membaca"
+    const val KONFIRMASI_IMPOR = "impor/konfirmasi"
     const val DETAIL = "detail/{id}"
 
     fun detail(id: String) = "detail/$id"

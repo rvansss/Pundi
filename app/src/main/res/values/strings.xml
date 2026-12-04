@@ -205,4 +205,17 @@
     <string name="membaca_isi">Bukti dibaca di perangkatmu dan tidak dikirim ke mana pun.</string>
     <string name="membaca_cd">Sedang membaca bukti</string>
     <string name="membaca_tutup">Batal membaca bukti</string>
+    <string name="konfirmasi_judul">Konfirmasi Transaksi</string>
+    <string name="konfirmasi_kembali">Kembali</string>
+    <string name="konfirmasi_terdeteksi">Terdeteksi dari bukti yang dibagikan</string>
+    <string name="konfirmasi_nominal">Nominal</string>
+    <string name="konfirmasi_merchant">Merchant</string>
+    <string name="konfirmasi_merchant_kosong">Tidak terdeteksi</string>
+    <string name="konfirmasi_catatan">Catatan</string>
+    <string name="konfirmasi_kategori">Kategori disarankan</string>
+    <string name="konfirmasi_yakin">Yakin %1$d%%</string>
+    <string name="konfirmasi_ganti">Ganti</string>
+    <string name="konfirmasi_ganti_cd">Ganti kategori, saat ini %1$s</string>
+    <string name="konfirmasi_simpan">Simpan Transaksi</string>
+    <string name="konfirmasi_abaikan">Abaikan</string>
 </resources>
