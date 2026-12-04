@@ -207,7 +207,7 @@ private fun BudgetLineRow(line: BudgetLine) {
 }
 
 @Composable
-private fun CategoryBadge(category: Category) {
+internal fun CategoryBadge(category: Category) {
     val fallback = MaterialTheme.colorScheme.surfaceVariant
     // color_hex adalah data kategori buatan pengguna, bukan warna layar; hex tak valid jatuh ke warna tema.
     val background = remember(category.colorHex, fallback) {

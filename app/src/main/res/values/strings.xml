@@ -120,4 +120,21 @@
     <string name="budget_kosong_isi">Atur batas per kategori untuk memantau pengeluaranmu bulan ini.</string>
     <string name="budget_donut_cd">Sisa anggaran %1$s dari %2$s, periode %3$s</string>
     <string name="budget_baris_cd">%1$s, %2$d%%, %3$s, %4$s</string>
+    <string name="budget_edit_judul">Atur Anggaran</string>
+    <string name="budget_edit_total">Total anggaran %1$s</string>
+    <string name="budget_edit_periode_satu_bulan">Periode %1$d–%2$d %3$s %4$d</string>
+    <string name="budget_edit_periode">Periode %1$d %2$s–%3$d %4$s %5$d</string>
+    <string name="budget_edit_periode_mulai">%1$s · mulai tanggal %2$d</string>
+    <string name="budget_edit_sudah_dibagi">Semua sudah dibagi ke kategori</string>
+    <string name="budget_per_kategori_singkat">Per kategori</string>
+    <string name="budget_edit_ketuk">Ketuk untuk ubah</string>
+    <string name="budget_edit_belum_diatur">Belum diatur</string>
+    <string name="budget_edit_baris_cd">%1$s, batas %2$s</string>
+    <string name="budget_edit_ubah_batas">Ubah batas</string>
+    <string name="budget_edit_salin">Salin bulan lalu</string>
+    <string name="budget_edit_salin_berhasil">Anggaran bulan lalu disalin</string>
+    <string name="budget_edit_salin_kosong">Tidak ada anggaran yang bisa disalin</string>
+    <string name="budget_edit_simpan">Simpan anggaran</string>
+    <string name="budget_edit_tersimpan">Anggaran tersimpan</string>
+    <string name="budget_edit_gagal">Anggaran gagal disimpan</string>
 </resources>

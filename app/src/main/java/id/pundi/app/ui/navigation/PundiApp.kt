@@ -37,6 +37,7 @@ import id.pundi.app.ui.components.showUndo
 import id.pundi.app.ui.detail.DetailScreen
 import id.pundi.app.ui.detail.UndoDeleteViewModel
 import id.pundi.app.ui.edit.EditTransactionScreen
+import id.pundi.app.ui.budget.BudgetEditScreen
 import id.pundi.app.ui.budget.BudgetScreen
 import id.pundi.app.ui.history.HistoryScreen
 import id.pundi.app.ui.quickadd.QuickAddScreen
@@ -56,6 +57,7 @@ fun PundiApp(navController: NavHostController = rememberNavController()) {
     val deletedMessage = stringResource(R.string.detail_dihapus)
     val undoLabel = stringResource(R.string.detail_urungkan)
     val deleteFailedMessage = stringResource(R.string.detail_hapus_gagal)
+    val budgetSavedMessage = stringResource(R.string.budget_edit_tersimpan)
     val undoViewModel: UndoDeleteViewModel = hiltViewModel()
 
     Scaffold(
@@ -75,7 +77,7 @@ fun PundiApp(navController: NavHostController = rememberNavController()) {
                             onTransactionClick = { navController.navigate(PundiRoute.detail(it)) },
                             onAddTransaction = { navController.navigate(PundiRoute.CATAT) },
                         )
-                        PundiTab.Anggaran -> BudgetScreen(onAturAnggaran = { /* D2-16, T-035 */ })
+                        PundiTab.Anggaran -> BudgetScreen(onAturAnggaran = { navController.navigate(PundiRoute.ATUR_ANGGARAN) })
                         else -> PlaceholderScreen(stringResource(tab.label))
                     }
                 }
@@ -101,6 +103,16 @@ fun PundiApp(navController: NavHostController = rememberNavController()) {
                         scope.launch { snackbarHostState.showSnackbar(editSavedMessage) }
                     },
                     onSaveFailed = { scope.launch { snackbarHostState.showSnackbar(editFailedMessage) } },
+                )
+            }
+            composable(PundiRoute.ATUR_ANGGARAN) {
+                BudgetEditScreen(
+                    onBack = { navController.popBackStack() },
+                    onSaved = {
+                        navController.popBackStack()
+                        scope.launch { snackbarHostState.showSnackbar(budgetSavedMessage) }
+                    },
+                    onMessage = { scope.launch { snackbarHostState.showSnackbar(it) } },
                 )
             }
             composable(PundiRoute.CATAT) {
