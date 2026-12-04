@@ -168,4 +168,14 @@
     <string name="kategori_minimal_satu">Minimal satu kategori harus aktif</string>
     <string name="kategori_naikkan">Naikkan</string>
     <string name="kategori_turunkan">Turunkan</string>
+    <string name="kategori_baru_judul">Kategori baru</string>
+    <string name="kategori_baru_nama">Nama kategori</string>
+    <string name="kategori_baru_ikon">Ikon</string>
+    <string name="kategori_baru_warna">Warna</string>
+    <string name="kategori_baru_simpan">Simpan kategori</string>
+    <string name="kategori_baru_kosong">Nama kategori tidak boleh kosong</string>
+    <string name="kategori_baru_duplikat">Nama kategori sudah dipakai</string>
+    <string name="kategori_baru_ikon_cd">Ikon %1$d</string>
+    <string name="kategori_baru_warna_cd">Warna %1$d</string>
+    <string name="kategori_ditambahkan">Kategori ditambahkan</string>
 </resources>

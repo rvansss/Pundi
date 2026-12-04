@@ -128,7 +128,6 @@ fun PundiApp(navController: NavHostController = rememberNavController()) {
             composable(PundiRoute.KELOLA_KATEGORI) {
                 KelolaKategoriScreen(
                     onBack = { navController.popBackStack() },
-                    onTambahKategori = { /* T-041 */ },
                     onMessage = { scope.launch { snackbarHostState.showSnackbar(it) } },
                 )
             }

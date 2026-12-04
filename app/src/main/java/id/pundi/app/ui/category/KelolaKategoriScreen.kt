@@ -64,16 +64,24 @@ private val RowHeight = 64.dp
 @Composable
 fun KelolaKategoriScreen(
     onBack: () -> Unit,
-    onTambahKategori: () -> Unit,
     onMessage: (String) -> Unit,
     viewModel: KelolaKategoriViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val lastActive = stringResource(R.string.kategori_minimal_satu)
+    val added = stringResource(R.string.kategori_ditambahkan)
     LaunchedEffect(viewModel) {
-        viewModel.events.collect { if (it == KelolaKategoriEvent.LastActive) onMessage(lastActive) }
+        viewModel.events.collect {
+            when (it) {
+                KelolaKategoriEvent.LastActive -> onMessage(lastActive)
+                KelolaKategoriEvent.Added -> onMessage(added)
+            }
+        }
     }
-    KelolaKategoriContent(state, onBack, onTambahKategori, viewModel::onArchive, viewModel::onUnarchive, viewModel::onReorder)
+    val newActions = KategoriBaruActions(
+        viewModel::onNameChange, viewModel::onIconSelected, viewModel::onColorSelected, viewModel::onSimpanNew, viewModel::onDismissNew,
+    )
+    KelolaKategoriContent(state, onBack, viewModel::onTambahKategori, viewModel::onArchive, viewModel::onUnarchive, viewModel::onReorder, newActions)
 }
 
 /** Layar Kelola Kategori (Figma D2-14): urutan lewat tekan-lama + geser, ketuk untuk menyembunyikan. */
@@ -85,6 +93,7 @@ fun KelolaKategoriContent(
     onArchive: (String) -> Unit,
     onUnarchive: (String) -> Unit,
     onReorder: (List<String>) -> Unit,
+    newActions: KategoriBaruActions,
 ) {
     var confirm by remember { mutableStateOf<Category?>(null) }
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding()) {
@@ -131,6 +140,7 @@ fun KelolaKategoriContent(
             colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primaryContainer, contentColor = MaterialTheme.colorScheme.onPrimaryContainer),
         ) { Text(stringResource(R.string.kategori_tambah)) }
     }
+    state.newCategory?.let { KategoriBaruSheet(it, newActions) }
     confirm?.let { c ->
         AlertDialog(
             onDismissRequest = { confirm = null },
@@ -222,7 +232,7 @@ private fun KelolaKategoriPreview() {
                 archived = listOf(cat("9", "Tagihan", "more")),
                 limits = mapOf("1" to 900_000L, "2" to 300_000L),
             ),
-            {}, {}, {}, {}, {},
+            {}, {}, {}, {}, {}, KategoriBaruActions({}, {}, {}, {}, {}),
         )
     }
 }

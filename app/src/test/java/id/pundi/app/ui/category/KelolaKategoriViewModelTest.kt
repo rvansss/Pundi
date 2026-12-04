@@ -2,6 +2,7 @@ package id.pundi.app.ui.category
 
 import id.pundi.app.domain.model.Category
 import id.pundi.app.domain.repository.PeriodSettingsRepository
+import id.pundi.app.domain.usecase.AddCategory
 import id.pundi.app.domain.usecase.ArchiveCategory
 import id.pundi.app.domain.usecase.ReorderCategories
 import id.pundi.app.domain.usecase.UnarchiveCategory
@@ -42,7 +43,7 @@ class KelolaKategoriViewModelTest {
 
 
     private fun vm(repo: FakeCategoryRepository) = KelolaKategoriViewModel(
-        repo, budgets, settings, ArchiveCategory(repo), UnarchiveCategory(repo), ReorderCategories(repo), clock,
+        repo, budgets, settings, ArchiveCategory(repo), UnarchiveCategory(repo), ReorderCategories(repo), AddCategory(repo), clock,
     ).also { v -> kotlinx.coroutines.GlobalScope.launch(Dispatchers.Main) { v.uiState.collect { } } }
 
     private fun ids(list: List<id.pundi.app.domain.model.ManagedCategory>) = list.map { it.category.id }
@@ -80,5 +81,37 @@ class KelolaKategoriViewModelTest {
         val s = vm(FakeCategoryRepository(listOf(a, b))).uiState.value
         assertEquals(900_000L, s.limitOf("a"))
         assertEquals(0L, s.limitOf("b"))
+    }
+
+    @Test fun `sheet baru default lalu ganti ikon dan warna`() {
+        val v = vm(FakeCategoryRepository(listOf(a)))
+        assertEquals(null, v.uiState.value.newCategory)
+        v.onTambahKategori()
+        assertEquals("home", v.uiState.value.newCategory?.icon)
+        v.onIconSelected("wifi")
+        v.onColorSelected("#F5DEDA")
+        assertEquals("wifi", v.uiState.value.newCategory?.icon)
+        assertEquals("#F5DEDA", v.uiState.value.newCategory?.colorHex)
+    }
+
+    @Test fun `nama kosong dan duplikat memberi error`() {
+        val v = vm(FakeCategoryRepository(listOf(a)))
+        v.onTambahKategori()
+        v.onSimpanNew()
+        assertEquals(NameError.Empty, v.uiState.value.newCategory?.error)
+        v.onNameChange("a")
+        assertEquals(null, v.uiState.value.newCategory?.error)
+        v.onSimpanNew()
+        assertEquals(NameError.Duplicate, v.uiState.value.newCategory?.error)
+    }
+
+    @Test fun `simpan sukses menutup sheet dan kategori muncul`() = runTest {
+        val v = vm(FakeCategoryRepository(listOf(a)))
+        v.onTambahKategori()
+        v.onNameChange("Kos")
+        v.onSimpanNew()
+        assertEquals(KelolaKategoriEvent.Added, v.events.first())
+        assertEquals(null, v.uiState.value.newCategory)
+        assertEquals(listOf("a", "new-1"), ids(v.uiState.value.active))
     }
 }
