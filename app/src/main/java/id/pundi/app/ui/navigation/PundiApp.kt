@@ -41,6 +41,7 @@ import id.pundi.app.ui.budget.BudgetEditScreen
 import id.pundi.app.ui.budget.BudgetScreen
 import id.pundi.app.ui.category.KelolaKategoriScreen
 import id.pundi.app.ui.history.HistoryScreen
+import id.pundi.app.ui.report.ReportScreen
 import id.pundi.app.ui.home.HomeScreen
 import id.pundi.app.ui.quickadd.QuickAddScreen
 
@@ -88,7 +89,7 @@ fun PundiApp(navController: NavHostController = rememberNavController()) {
                             onAturAnggaran = { navController.navigate(PundiRoute.ATUR_ANGGARAN) },
                             onTransactionClick = { navController.navigate(PundiRoute.detail(it)) },
                         )
-                        else -> PlaceholderScreen(stringResource(tab.label))
+                        PundiTab.Laporan -> ReportScreen()
                     }
                 }
             }
@@ -182,9 +183,3 @@ private fun RowScope.CatatButton(onClick: () -> Unit) {
     }
 }
 
-@Composable
-private fun PlaceholderScreen(title: String) {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text(text = title, style = MaterialTheme.typography.titleLarge)
-    }
-}

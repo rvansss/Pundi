@@ -179,4 +179,15 @@
     <string name="kategori_baru_ikon_cd">Ikon %1$d</string>
     <string name="kategori_baru_warna_cd">Warna %1$d</string>
     <string name="kategori_ditambahkan">Kategori ditambahkan</string>
+    <string name="laporan_mingguan">Mingguan</string>
+    <string name="laporan_bulanan">Bulanan</string>
+    <string name="laporan_sebelumnya">Periode sebelumnya</string>
+    <string name="laporan_berikutnya">Periode berikutnya</string>
+    <string name="laporan_total">Total pengeluaran</string>
+    <string name="laporan_rata_rata">Rata-rata %1$s/hari</string>
+    <string name="laporan_lebih_hemat">%1$d%% lebih hemat dari %2$s</string>
+    <string name="laporan_lebih_boros">%1$d%% lebih boros dari %2$s</string>
+    <string name="laporan_sama">Sama seperti %1$s</string>
+    <string name="laporan_pekan_lalu">pekan lalu</string>
+    <string name="laporan_kosong">Belum ada pengeluaran di periode ini</string>
 </resources>

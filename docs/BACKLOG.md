@@ -52,7 +52,7 @@ Tanda `[!]` = diblokir, lihat catatan di bawah tugas. Rujukan layar: D2-xx di Fi
 
 ## M5 Laporan (FR-RPT-01..03, D2-13)
 - [x] T-050 Agregasi laporan mingguan/bulanan (buildReport, ObserveReport: total, perbandingan, rata-rata, batang, kategori) + tes
-- [ ] T-051 Layar Laporan D2-13: toggle, total, perbandingan
+- [x] T-051 Layar Laporan D2-13: toggle, total, perbandingan
 - [ ] T-052 Grafik batang + komposisi kategori
 
 ## M6 Share-to-Pundi (FR-IMP-01..10, D2-03..07, D2-09, D2-22)
