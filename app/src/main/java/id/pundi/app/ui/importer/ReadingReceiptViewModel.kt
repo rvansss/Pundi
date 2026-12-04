@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import id.pundi.app.importer.LabeledReceiptParser
 import id.pundi.app.importer.ParsedReceipt
+import id.pundi.app.importer.PendingReceipt
 import id.pundi.app.importer.PendingShare
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
@@ -24,7 +25,10 @@ sealed interface ReadingReceiptState {
 
 /** Mengamati [PendingShare]; isi bukti tidak pernah dicatat ke log dan hanya hasil parse yang disimpan di state. */
 @HiltViewModel
-class ReadingReceiptViewModel @Inject constructor(private val pendingShare: PendingShare) : ViewModel() {
+class ReadingReceiptViewModel @Inject constructor(
+    private val pendingShare: PendingShare,
+    private val pendingReceipt: PendingReceipt,
+) : ViewModel() {
     private val _state = MutableStateFlow<ReadingReceiptState>(ReadingReceiptState.Membaca)
     val state: StateFlow<ReadingReceiptState> = _state
 
@@ -34,6 +38,7 @@ class ReadingReceiptViewModel @Inject constructor(private val pendingShare: Pend
                 val text = pendingShare.consume() ?: return@collect
                 _state.value = ReadingReceiptState.Membaca
                 val receipt = withContext(Dispatchers.Default) { LabeledReceiptParser.parse(text) }
+                receipt?.let { pendingReceipt.offer(it) }
                 _state.value = receipt?.let { ReadingReceiptState.Selesai(it) } ?: ReadingReceiptState.TidakTerbaca
             }
         }

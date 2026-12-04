@@ -1,0 +1,96 @@
+package id.pundi.app.ui.importer
+
+import id.pundi.app.domain.model.Category
+import id.pundi.app.domain.usecase.AddTransaction
+import id.pundi.app.importer.ParsedReceipt
+import id.pundi.app.importer.PendingReceipt
+import id.pundi.app.testing.FakeCategoryRepository
+import id.pundi.app.testing.FakeTransactionRepository
+import java.time.Clock
+import java.time.Instant
+import java.time.LocalDateTime
+import java.time.ZoneOffset
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Before
+import org.junit.Test
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class ConfirmReceiptViewModelTest {
+    private val makan = Category("c1", "Makan & Minum", "restaurant", "#DDE8DC")
+    private val transport = Category("c2", "Transportasi", "directions_car", "#F6EBD8")
+    private val clock = Clock.fixed(Instant.parse("2026-11-19T05:00:00Z"), ZoneOffset.UTC)
+    private val txRepo = FakeTransactionRepository()
+    private val pending = PendingReceipt()
+
+    @Before fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
+
+    @After fun tearDown() = Dispatchers.resetMain()
+
+    private fun viewModel() =
+        ConfirmReceiptViewModel(FakeCategoryRepository(listOf(makan, transport)), AddTransaction(txRepo, clock), pending, clock)
+
+    @Test
+    fun keadaanAwal_catatanMerchantDanKategoriPertama() = runTest {
+        pending.offer(ParsedReceipt(45_000, "Warung Bu Sri", null, 70))
+        val vm = viewModel()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+        val s = vm.uiState.value
+        assertEquals("Warung Bu Sri", s.note)
+        assertEquals(makan, s.selectedCategory)
+        assertEquals(LocalDateTime.of(2026, 11, 19, 5, 0), s.occurredAt)
+    }
+
+    @Test
+    fun simpan_menyimpanTransaksiDanMengosongkanPending() = runTest {
+        val at = LocalDateTime.of(2026, 11, 19, 12, 41)
+        pending.offer(ParsedReceipt(45_000, "Warung Bu Sri", at, 92))
+        val vm = viewModel()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+        vm.onCategorySelected("c2")
+        vm.onNoteChange("Makan siang")
+        vm.onSave()
+        assertEquals(ConfirmReceiptEvent.Saved, vm.events.first())
+        val tx = txRepo.saved.single()
+        assertEquals(45_000L, tx.amount)
+        assertEquals("c2", tx.categoryId)
+        assertEquals("Makan siang", tx.note)
+        assertEquals(at.toInstant(ZoneOffset.UTC).toEpochMilli(), tx.occurredAt)
+        assertNull(pending.receipt)
+    }
+
+    @Test
+    fun simpanGagal_mengirimFailedDanPendingTetap() = runTest {
+        pending.offer(ParsedReceipt(45_000, null, null, 50))
+        txRepo.failWith = IllegalStateException("x")
+        val vm = viewModel()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+        vm.onSave()
+        assertEquals(ConfirmReceiptEvent.Failed, vm.events.first())
+        assertEquals(45_000L, pending.receipt?.amount)
+    }
+
+    @Test
+    fun abaikan_menutupTanpaMenyimpan() = runTest {
+        pending.offer(ParsedReceipt(45_000, "X", null, 80))
+        val vm = viewModel()
+        vm.onIgnore()
+        assertEquals(ConfirmReceiptEvent.Closed, vm.events.first())
+        assertEquals(0, txRepo.saved.size)
+        assertNull(pending.receipt)
+    }
+
+    @Test
+    fun tanpaBuktiMenunggu_langsungClosed() = runTest {
+        assertEquals(ConfirmReceiptEvent.Closed, viewModel().events.first())
+    }
+}

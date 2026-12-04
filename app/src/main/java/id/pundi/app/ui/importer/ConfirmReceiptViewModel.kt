@@ -1,0 +1,109 @@
+package id.pundi.app.ui.importer
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import id.pundi.app.domain.model.Category
+import id.pundi.app.domain.repository.CategoryRepository
+import id.pundi.app.domain.usecase.AddTransaction
+import id.pundi.app.domain.usecase.AddTransactionResult
+import id.pundi.app.importer.PendingReceipt
+import java.time.Clock
+import java.time.LocalDateTime
+import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+data class ConfirmReceiptUiState(
+    val amount: Long = 0,
+    val confidence: Int = 0,
+    val merchant: String? = null,
+    val occurredAt: LocalDateTime = LocalDateTime.MIN,
+    val note: String = "",
+    val categories: List<Category> = emptyList(),
+    val selectedCategoryId: String? = null,
+    val saving: Boolean = false,
+) {
+    val selectedCategory: Category? get() = categories.firstOrNull { it.id == selectedCategoryId } ?: categories.firstOrNull()
+    val canSave: Boolean get() = amount > 0 && selectedCategory != null && !saving
+}
+
+sealed interface ConfirmReceiptEvent {
+    data object Saved : ConfirmReceiptEvent
+    data object Failed : ConfirmReceiptEvent
+    /** Tidak ada bukti menunggu (mis. proses dimulai ulang) atau pengguna memilih Abaikan. */
+    data object Closed : ConfirmReceiptEvent
+}
+
+/** D2-05. Bukti diambil dari [PendingReceipt] (memori); dikosongkan setelah simpan atau Abaikan. */
+@HiltViewModel
+class ConfirmReceiptViewModel @Inject constructor(
+    categoryRepository: CategoryRepository,
+    private val addTransaction: AddTransaction,
+    private val pending: PendingReceipt,
+    private val clock: Clock,
+) : ViewModel() {
+    private val receipt = pending.receipt
+    private val edits = MutableStateFlow(Edits(note = receipt?.merchant.orEmpty()))
+    private val _events = Channel<ConfirmReceiptEvent>(Channel.BUFFERED)
+    val events: Flow<ConfirmReceiptEvent> = _events.receiveAsFlow()
+
+    private data class Edits(val note: String, val categoryId: String? = null, val saving: Boolean = false)
+
+    val uiState: StateFlow<ConfirmReceiptUiState> =
+        combine(categoryRepository.observeActive(), edits) { categories, e ->
+            ConfirmReceiptUiState(
+                amount = receipt?.amount ?: 0,
+                confidence = receipt?.confidence ?: 0,
+                merchant = receipt?.merchant,
+                occurredAt = receipt?.occurredAt ?: LocalDateTime.now(clock),
+                note = e.note,
+                categories = categories,
+                selectedCategoryId = e.categoryId,
+                saving = e.saving,
+            )
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ConfirmReceiptUiState())
+
+    init {
+        if (receipt == null) _events.trySend(ConfirmReceiptEvent.Closed)
+    }
+
+    fun onNoteChange(note: String) = edits.let { it.value = it.value.copy(note = note) }
+
+    fun onCategorySelected(id: String) = edits.let { it.value = it.value.copy(categoryId = id) }
+
+    fun onIgnore() {
+        pending.clear()
+        _events.trySend(ConfirmReceiptEvent.Closed)
+    }
+
+    fun onSave() {
+        val state = uiState.value
+        val category = state.selectedCategory
+        if (!state.canSave || category == null) return
+        edits.value = edits.value.copy(saving = true)
+        viewModelScope.launch {
+            val event = try {
+                val millis = state.occurredAt.atZone(clock.zone).toInstant().toEpochMilli()
+                when (addTransaction(state.amount, category.id, millis, state.note)) {
+                    is AddTransactionResult.Success -> ConfirmReceiptEvent.Saved.also { pending.clear() }
+                    else -> ConfirmReceiptEvent.Failed
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                ConfirmReceiptEvent.Failed
+            }
+            edits.value = edits.value.copy(saving = false)
+            _events.send(event)
+        }
+    }
+}
