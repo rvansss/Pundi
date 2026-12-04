@@ -7,6 +7,8 @@ data class BudgetLine(
     val spent: Long,
     val percent: Int,
     val status: BudgetStatus,
+    /** Kategori diarsipkan tetapi masih punya batas pada periode ini; tetap dihitung agar total jujur. */
+    val isArchived: Boolean = false,
 )
 
 /**

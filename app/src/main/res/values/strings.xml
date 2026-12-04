@@ -119,6 +119,7 @@
     <string name="budget_kosong_judul">Belum ada anggaran</string>
     <string name="budget_kosong_isi">Atur batas per kategori untuk memantau pengeluaranmu bulan ini.</string>
     <string name="budget_donut_cd">Sisa anggaran %1$s dari %2$s, periode %3$s</string>
+    <string name="kategori_nama_disembunyikan">%1$s (disembunyikan)</string>
     <string name="budget_baris_cd">%1$s, %2$d%%, %3$s, %4$s</string>
     <string name="budget_edit_judul">Atur Anggaran</string>
     <string name="budget_edit_total">Total anggaran %1$s</string>

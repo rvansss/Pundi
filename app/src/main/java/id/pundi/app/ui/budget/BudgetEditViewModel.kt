@@ -31,6 +31,8 @@ data class BudgetEditUiState(
     val period: BudgetPeriod? = null,
     val startDay: Int = 1,
     val categories: List<Category> = emptyList(),
+    /** Kategori di [categories] yang sedang disembunyikan tetapi masih punya batas periode ini. */
+    val archivedIds: Set<String> = emptySet(),
     /** Draf batas per id kategori; kategori tanpa entri = belum diatur (0). */
     val draft: Map<String, Long> = emptyMap(),
     val saving: Boolean = false,
@@ -69,7 +71,10 @@ class BudgetEditViewModel @Inject constructor(
             val startDay = settings.startDay.first()
             val period = budgetPeriodFor(LocalDate.now(clock), startDay)
             saved = budgets.getLimits(period.key)
-            _uiState.value = BudgetEditUiState(period, startDay, categories.observeActive().first(), saved)
+            val shown = categories.observeAll().first().filter { !it.isArchived || (saved[it.category.id] ?: 0L) > 0L }
+            _uiState.value = BudgetEditUiState(
+                period, startDay, shown.map { it.category }, shown.filter { it.isArchived }.map { it.category.id }.toSet(), saved,
+            )
         }
     }
 

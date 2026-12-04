@@ -74,7 +74,7 @@ Tanda `[!]` = diblokir, lihat catatan di bawah tugas. Rujukan layar: D2-xx di Fi
 - [ ] T-080 WorkManager pengingat harian + izin notifikasi
 - [ ] T-081 Notifikasi anggaran 80% dan 100%
 - [ ] T-082 Backup dan restore manual (SAF, JSON)
-- [ ] T-083 Layar Pengaturan D2-20
+- [ ] T-083 Layar Pengaturan D2-20. Wajib memuat titik masuk ke Kelola Kategori D2-14 (route `PundiRoute.KELOLA_KATEGORI` sudah ada, belum ada pintu masuk)
 
 ## M8 Penyelesaian (FR-ONB-01)
 - [ ] T-090 Onboarding D2-17..19

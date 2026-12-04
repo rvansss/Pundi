@@ -185,7 +185,8 @@ private fun BudgetLineRow(line: BudgetLine) {
         },
     )
     val detail = stringResource(R.string.budget_dari, line.spent.formatRupiah(), line.limit.formatRupiah())
-    val cd = stringResource(R.string.budget_baris_cd, line.category.name, line.percent, statusLabel, detail)
+    val name = if (line.isArchived) stringResource(R.string.kategori_nama_disembunyikan, line.category.name) else line.category.name
+    val cd = stringResource(R.string.budget_baris_cd, name, line.percent, statusLabel, detail)
     Row(
         Modifier.fillMaxWidth().padding(vertical = 8.dp).semantics(mergeDescendants = true) { contentDescription = cd },
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -194,7 +195,7 @@ private fun BudgetLineRow(line: BudgetLine) {
         CategoryBadge(line.category)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(line.category.name, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(name, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(stringResource(R.string.budget_persen, line.percent), style = MaterialTheme.typography.labelLarge, color = color)
             }
             Text(detail, style = MaterialTheme.typography.bodySmall, color = PundiTheme.colors.textSecondary)
