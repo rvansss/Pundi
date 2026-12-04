@@ -39,7 +39,8 @@ Tanda `[!]` = diblokir, lihat catatan di bawah tugas. Rujukan layar: D2-xx di Fi
 - [x] T-033 Tanggal mulai periode (DataStore, 1–28) + tes
 - [x] T-034 Data + domain Anggaran: BudgetRepository, query pengeluaran per kategori, ObserveBudgetOverview + tes
 - [x] T-034a Layar Anggaran D2-08 (UI + ViewModel dari ObserveBudgetOverview)
-- [ ] T-035 Layar Atur Anggaran D2-16 + salin bulan lalu
+- [x] T-035 Use case atur batas anggaran + salin bulan lalu (repo tulis) + tes
+- [ ] T-035a Layar Atur Anggaran D2-16 (UI + ViewModel) dan sambungkan tombol Atur di Anggaran
 - [ ] T-036 Layar Beranda D2-01 (kartu hero, progress kategori, transaksi terakhir)
 
 ## M4 Kategori (FR-CAT-01..03, D2-14..15)
