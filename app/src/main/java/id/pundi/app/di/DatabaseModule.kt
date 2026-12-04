@@ -8,6 +8,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import id.pundi.app.data.local.CategorySeedCallback
+import id.pundi.app.data.local.MIGRATION_1_2
 import id.pundi.app.data.local.PundiDatabase
 import javax.inject.Singleton
 
@@ -18,6 +19,7 @@ object DatabaseModule {
     @Singleton
     fun providePundiDatabase(@ApplicationContext context: Context): PundiDatabase =
         Room.databaseBuilder(context, PundiDatabase::class.java, "pundi.db")
+            .addMigrations(MIGRATION_1_2)
             .addCallback(CategorySeedCallback(context))
             .build()
 }

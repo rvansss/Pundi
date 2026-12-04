@@ -37,7 +37,10 @@ import id.pundi.app.ui.components.showUndo
 import id.pundi.app.ui.detail.DetailScreen
 import id.pundi.app.ui.detail.UndoDeleteViewModel
 import id.pundi.app.ui.edit.EditTransactionScreen
+import id.pundi.app.ui.budget.BudgetEditScreen
+import id.pundi.app.ui.budget.BudgetScreen
 import id.pundi.app.ui.history.HistoryScreen
+import id.pundi.app.ui.home.HomeScreen
 import id.pundi.app.ui.quickadd.QuickAddScreen
 
 @Composable
@@ -55,6 +58,7 @@ fun PundiApp(navController: NavHostController = rememberNavController()) {
     val deletedMessage = stringResource(R.string.detail_dihapus)
     val undoLabel = stringResource(R.string.detail_urungkan)
     val deleteFailedMessage = stringResource(R.string.detail_hapus_gagal)
+    val budgetSavedMessage = stringResource(R.string.budget_edit_tersimpan)
     val undoViewModel: UndoDeleteViewModel = hiltViewModel()
 
     Scaffold(
@@ -73,6 +77,15 @@ fun PundiApp(navController: NavHostController = rememberNavController()) {
                         PundiTab.Riwayat -> HistoryScreen(
                             onTransactionClick = { navController.navigate(PundiRoute.detail(it)) },
                             onAddTransaction = { navController.navigate(PundiRoute.CATAT) },
+                        )
+                        PundiTab.Anggaran -> BudgetScreen(onAturAnggaran = { navController.navigate(PundiRoute.ATUR_ANGGARAN) })
+                        PundiTab.Beranda -> HomeScreen(
+                            onCatat = { navController.navigate(PundiRoute.CATAT) },
+                            onAnggaran = { navController.navigateToTab(PundiTab.Anggaran) },
+                            onLaporan = { navController.navigateToTab(PundiTab.Laporan) },
+                            onLihatSemua = { navController.navigateToTab(PundiTab.Riwayat) },
+                            onAturAnggaran = { navController.navigate(PundiRoute.ATUR_ANGGARAN) },
+                            onTransactionClick = { navController.navigate(PundiRoute.detail(it)) },
                         )
                         else -> PlaceholderScreen(stringResource(tab.label))
                     }
@@ -101,6 +114,16 @@ fun PundiApp(navController: NavHostController = rememberNavController()) {
                     onSaveFailed = { scope.launch { snackbarHostState.showSnackbar(editFailedMessage) } },
                 )
             }
+            composable(PundiRoute.ATUR_ANGGARAN) {
+                BudgetEditScreen(
+                    onBack = { navController.popBackStack() },
+                    onSaved = {
+                        navController.popBackStack()
+                        scope.launch { snackbarHostState.showSnackbar(budgetSavedMessage) }
+                    },
+                    onMessage = { scope.launch { snackbarHostState.showSnackbar(it) } },
+                )
+            }
             composable(PundiRoute.CATAT) {
                 QuickAddScreen(
                     onClose = { navController.popBackStack() },
@@ -112,6 +135,14 @@ fun PundiApp(navController: NavHostController = rememberNavController()) {
                 )
             }
         }
+    }
+}
+
+private fun NavHostController.navigateToTab(tab: PundiTab) {
+    navigate(tab.route) {
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
     }
 }
 
@@ -127,13 +158,7 @@ private fun PundiBottomBar(navController: NavHostController) {
             }
             NavigationBarItem(
                 selected = destination?.hierarchy?.any { it.route == tab.route } == true,
-                onClick = {
-                    navController.navigate(tab.route) {
-                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
-                },
+                onClick = { navController.navigateToTab(tab) },
                 icon = { Icon(painterResource(tab.icon), contentDescription = null) },
                 label = { Text(stringResource(tab.label)) },
             )

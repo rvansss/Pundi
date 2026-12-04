@@ -278,7 +278,7 @@ private fun DaySection(group: DayGroup, header: DayHeader, zone: ZoneId, onTrans
 }
 
 @Composable
-private fun TransactionRow(item: HistoryItem, zone: ZoneId, onClick: () -> Unit) {
+internal fun TransactionRow(item: HistoryItem, zone: ZoneId, onClick: () -> Unit) {
     val tx = item.transaction
     val title = tx.note ?: item.category.name
     val time = formatTime(tx.occurredAt, zone)

@@ -79,4 +79,19 @@ class TransactionDaoTest {
         dao.insert(CategoryEntity("c3", "Hapus", "i", "#000000", "EXPENSE", 2, false, null, 1, 1, 5))
         assertEquals(listOf("c1"), dao.observeActive().first().map { it.id })
     }
+
+    @Test
+    fun expenseByCategory_sumsPerCategory_inRange_excludesIncomeAndDeleted() = runBlocking {
+        val dao = db.transactionDao()
+        db.categoryDao().insert(CategoryEntity("c2", "Transport", "i", "#000000", "EXPENSE", 1, true, null, 1, 1))
+        dao.upsert(tx("a", 25_000, 100))
+        dao.upsert(tx("b", 3_000_000_000L, 150))
+        dao.upsert(tx("c", 7_000, 200).copy(categoryId = "c2"))
+        dao.upsert(tx("out", 9_000, 300)) // di luar rentang (batas atas eksklusif)
+        dao.upsert(tx("inc", 5_000, 120).copy(type = "INCOME"))
+        dao.upsert(tx("del", 4_000, 130))
+        dao.softDelete("del", 500)
+        val rows = dao.observeExpenseByCategory(100, 300).first().associate { it.categoryId to it.total }
+        assertEquals(mapOf("c1" to 3_000_025_000L, "c2" to 7_000L), rows)
+    }
 }
