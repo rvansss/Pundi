@@ -4,11 +4,12 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 
 @Database(
-    entities = [CategoryEntity::class, TransactionEntity::class],
-    version = 1,
+    entities = [CategoryEntity::class, TransactionEntity::class, BudgetEntity::class],
+    version = 2,
     exportSchema = true,
 )
 abstract class PundiDatabase : RoomDatabase() {
     abstract fun categoryDao(): CategoryDao
     abstract fun transactionDao(): TransactionDao
+    abstract fun budgetDao(): BudgetDao
 }

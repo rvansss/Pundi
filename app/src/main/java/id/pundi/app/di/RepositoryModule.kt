@@ -5,6 +5,7 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import id.pundi.app.data.local.BudgetDao
 import id.pundi.app.data.local.CategoryDao
 import id.pundi.app.data.local.PundiDatabase
 import id.pundi.app.data.local.TransactionDao
@@ -34,6 +35,9 @@ abstract class RepositoryModule {
 
         @Provides
         fun provideCategoryDao(db: PundiDatabase): CategoryDao = db.categoryDao()
+
+        @Provides
+        fun provideBudgetDao(db: PundiDatabase): BudgetDao = db.budgetDao()
 
         @Provides
         fun provideClock(): Clock = Clock.systemDefaultZone()

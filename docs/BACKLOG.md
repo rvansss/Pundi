@@ -33,7 +33,7 @@ Tanda `[!]` = diblokir, lihat catatan di bawah tugas. Rujukan layar: D2-xx di Fi
 - [x] T-026 Keadaan kosong D2-21
 
 ## M3 Anggaran + Beranda (FR-BUD-01..06, FR-HOME-01, D2-01, D2-08, D2-16)
-- [ ] T-030 Room: Budget + DAO + tes migrasi
+- [x] T-030 Room: Budget + DAO + tes migrasi
 - [ ] T-031 Use case status anggaran (Aman/Waspada/Terlampaui) + tes
 - [ ] T-032 Use case batas aman per hari + tes (kasus tepi: sisa negatif, hari terakhir)
 - [ ] T-033 Tanggal mulai periode (DataStore, 1–28) + tes
