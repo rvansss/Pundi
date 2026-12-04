@@ -112,7 +112,7 @@ fun BudgetEditContent(
                         Text(stringResource(R.string.budget_per_kategori_singkat), style = MaterialTheme.typography.labelLarge)
                         Text(stringResource(R.string.budget_edit_ketuk), style = MaterialTheme.typography.bodySmall, color = PundiTheme.colors.textSecondary)
                     }
-                    state.categories.forEach { c -> CategoryLimitRow(c, state.limitOf(c.id)) { editing = c } }
+                    state.categories.forEach { c -> CategoryLimitRow(c, c.id in state.archivedIds, state.limitOf(c.id)) { editing = c } }
                 }
             }
             TextButton(onClick = onCopyPrevious, modifier = Modifier.align(Alignment.CenterHorizontally).heightIn(min = 48.dp)) {
@@ -164,9 +164,10 @@ private fun TotalCard(state: BudgetEditUiState, period: BudgetPeriod) {
 }
 
 @Composable
-private fun CategoryLimitRow(category: Category, limit: Long, onClick: () -> Unit) {
+private fun CategoryLimitRow(category: Category, archived: Boolean, limit: Long, onClick: () -> Unit) {
+    val name = if (archived) stringResource(R.string.kategori_nama_disembunyikan, category.name) else category.name
     val value = if (limit > 0) limit.formatRupiah() else stringResource(R.string.budget_edit_belum_diatur)
-    val cd = stringResource(R.string.budget_edit_baris_cd, category.name, value)
+    val cd = stringResource(R.string.budget_edit_baris_cd, name, value)
     Row(
         Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button, onClickLabel = stringResource(R.string.budget_edit_ubah_batas), onClick = onClick)
             .semantics(mergeDescendants = true) { contentDescription = cd }
@@ -175,7 +176,7 @@ private fun CategoryLimitRow(category: Category, limit: Long, onClick: () -> Uni
         verticalAlignment = Alignment.CenterVertically,
     ) {
         CategoryBadge(category)
-        Text(category.name, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(name, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(value, style = MaterialTheme.typography.labelLarge, color = if (limit > 0) MaterialTheme.colorScheme.onSurface else PundiTheme.colors.textSecondary)
     }
 }
@@ -203,7 +204,7 @@ private fun BudgetEditPreview() {
         BudgetEditContent(
             BudgetEditUiState(
                 BudgetPeriod("2026-11", LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 30)), 1, cats,
-                mapOf("1" to 900_000L, "2" to 300_000L, "3" to 200_000L),
+                draft = mapOf("1" to 900_000L, "2" to 300_000L, "3" to 200_000L),
             ),
             onBack = {}, onKey = { _, _ -> }, onCopyPrevious = {}, onSave = {},
         )

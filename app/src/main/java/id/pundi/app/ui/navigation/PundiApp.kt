@@ -39,6 +39,7 @@ import id.pundi.app.ui.detail.UndoDeleteViewModel
 import id.pundi.app.ui.edit.EditTransactionScreen
 import id.pundi.app.ui.budget.BudgetEditScreen
 import id.pundi.app.ui.budget.BudgetScreen
+import id.pundi.app.ui.category.KelolaKategoriScreen
 import id.pundi.app.ui.history.HistoryScreen
 import id.pundi.app.ui.home.HomeScreen
 import id.pundi.app.ui.quickadd.QuickAddScreen
@@ -121,6 +122,12 @@ fun PundiApp(navController: NavHostController = rememberNavController()) {
                         navController.popBackStack()
                         scope.launch { snackbarHostState.showSnackbar(budgetSavedMessage) }
                     },
+                    onMessage = { scope.launch { snackbarHostState.showSnackbar(it) } },
+                )
+            }
+            composable(PundiRoute.KELOLA_KATEGORI) {
+                KelolaKategoriScreen(
+                    onBack = { navController.popBackStack() },
                     onMessage = { scope.launch { snackbarHostState.showSnackbar(it) } },
                 )
             }

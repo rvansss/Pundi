@@ -1,6 +1,7 @@
 package id.pundi.app.ui.budget
 
 import id.pundi.app.domain.model.Category
+import id.pundi.app.domain.model.ManagedCategory
 import id.pundi.app.domain.usecase.buildBudgetOverview
 import id.pundi.app.domain.usecase.budgetPeriodFor
 import java.time.LocalDate
@@ -16,12 +17,12 @@ class BudgetUiStateTest {
     @Test fun memuat_belumKosong() = assertFalse(BudgetUiState().isEmpty)
 
     @Test fun tanpaBaris_kosong() {
-        val o = buildBudgetOverview(period, today, listOf(makan), emptyMap(), emptyMap())
+        val o = buildBudgetOverview(period, today, listOf(ManagedCategory(makan, isArchived = false, isDefault = false)), emptyMap(), emptyMap())
         assertTrue(BudgetUiState(o).isEmpty)
     }
 
     @Test fun adaBaris_tidakKosong() {
-        val o = buildBudgetOverview(period, today, listOf(makan), mapOf("c1" to 100_000L), emptyMap())
+        val o = buildBudgetOverview(period, today, listOf(ManagedCategory(makan, isArchived = false, isDefault = false)), mapOf("c1" to 100_000L), emptyMap())
         assertFalse(BudgetUiState(o).isEmpty)
     }
 }

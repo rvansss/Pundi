@@ -6,6 +6,7 @@ import id.pundi.app.domain.model.HistoryItem
 import id.pundi.app.domain.model.Transaction
 import id.pundi.app.domain.model.TransactionType
 import id.pundi.app.domain.repository.CategoryRepository
+import id.pundi.app.testing.FakeCategoryRepository
 import id.pundi.app.domain.repository.HistoryRepository
 import id.pundi.app.domain.usecase.UpdateTransaction
 import id.pundi.app.testing.FakeTransactionRepository
@@ -46,9 +47,7 @@ class EditTransactionViewModelTest {
         override fun observeItem(id: String): Flow<HistoryItem?> = flowOf(item)
     }
 
-    private fun categoriesOf(vararg list: Category) = object : CategoryRepository {
-        override fun observeActive(): Flow<List<Category>> = flowOf(list.toList())
-    }
+    private fun categoriesOf(vararg list: Category): CategoryRepository = FakeCategoryRepository(list.toList())
 
     private fun viewModel(
         item: HistoryItem? = HistoryItem(tx, belanja),
