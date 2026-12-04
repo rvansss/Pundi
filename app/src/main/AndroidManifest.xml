@@ -24,7 +24,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <!-- Share-to-Pundi (ADR-006): hanya teks dari aksi Bagikan pengguna; image/* menyusul di T-062. -->
+        <!-- Share-to-Pundi (ADR-006): hanya teks dari aksi Bagikan pengguna; image/* dibaca OCR di perangkat. -->
         <activity
             android:name=".importer.ShareReceiverActivity"
             android:excludeFromRecents="true"
@@ -37,6 +37,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
 
                 <data android:mimeType="text/plain" />
+                <data android:mimeType="image/*" />
             </intent-filter>
         </activity>
     </application>

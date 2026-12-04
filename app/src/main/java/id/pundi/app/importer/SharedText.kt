@@ -16,3 +16,9 @@ fun extractSharedText(action: String?, mimeType: String?, text: CharSequence?): 
     if (clean.isEmpty() || clean.length > MAX_SHARED_TEXT_LENGTH) return null
     return clean
 }
+
+const val MIME_IMAGE_PREFIX = "image/"
+
+/** Hanya `ACTION_SEND` dengan tipe gambar (image/ ...) dan URI tidak kosong yang lolos; selain itu false. */
+fun isSharedImage(action: String?, mimeType: String?, hasUri: Boolean): Boolean =
+    action == ACTION_SEND && hasUri && mimeType?.startsWith(MIME_IMAGE_PREFIX) == true

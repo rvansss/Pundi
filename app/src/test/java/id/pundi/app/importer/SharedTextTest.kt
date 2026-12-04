@@ -33,3 +33,19 @@ class SharedTextTest {
 
     @Test fun charSequenceNonString_diterima() = assertEquals("x", extract(text = StringBuilder("x")))
 }
+
+class SharedImageTest {
+    @org.junit.Test
+    fun image_dikenali() {
+        org.junit.Assert.assertTrue(isSharedImage(ACTION_SEND, "image/png", true))
+        org.junit.Assert.assertTrue(isSharedImage(ACTION_SEND, "image/*", true))
+    }
+
+    @org.junit.Test
+    fun selain_image_atau_tanpa_uri_ditolak() {
+        org.junit.Assert.assertFalse(isSharedImage(ACTION_SEND, "text/plain", true))
+        org.junit.Assert.assertFalse(isSharedImage(ACTION_SEND, "image/png", false))
+        org.junit.Assert.assertFalse(isSharedImage("android.intent.action.VIEW", "image/png", true))
+        org.junit.Assert.assertFalse(isSharedImage(ACTION_SEND, null, true))
+    }
+}
