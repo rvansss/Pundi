@@ -58,6 +58,10 @@
     <string name="history_tidak_ada_hasil">Tidak ada transaksi yang cocok</string>
     <string name="history_kosong_judul">Belum ada transaksi di %1$s</string>
     <string name="history_kosong_isi">Catat pengeluaran pertamamu, atau bagikan bukti transaksi dari aplikasi bank/e-wallet.</string>
+    <string name="history_cara_bagikan">Cara bagikan bukti</string>
+    <string name="history_cara_bagikan_judul">Bagikan bukti ke Pundi</string>
+    <string name="history_cara_bagikan_isi">1. Buka bukti transaksi di aplikasi bank atau e-wallet.\n2. Ketuk Bagikan.\n3. Pilih Pundi.\n4. Periksa hasilnya, lalu simpan.\n\nPundi hanya membaca bukti yang kamu bagikan sendiri.</string>
+    <string name="history_cara_bagikan_tutup">Mengerti</string>
     <string name="history_catat">Catat pengeluaran</string>
     <string name="history_total_bulan">Total %1$s</string>
     <string name="history_jumlah_transaksi">%1$d transaksi</string>

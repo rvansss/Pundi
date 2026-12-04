@@ -25,7 +25,10 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TextField
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -131,6 +134,7 @@ fun HistoryContent(
 
 @Composable
 private fun EmptyHistory(monthName: String, onAdd: () -> Unit) {
+    var showGuide by remember { mutableStateOf(false) }
     Column(
         modifier = Modifier.fillMaxWidth().padding(top = 56.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -160,6 +164,17 @@ private fun EmptyHistory(monthName: String, onAdd: () -> Unit) {
         Button(onClick = onAdd, shape = CircleShape, modifier = Modifier.fillMaxWidth().height(52.dp)) {
             Text(stringResource(R.string.history_catat), style = MaterialTheme.typography.labelLarge)
         }
+        OutlinedButton(onClick = { showGuide = true }, shape = CircleShape, modifier = Modifier.fillMaxWidth().height(52.dp)) {
+            Text(stringResource(R.string.history_cara_bagikan), style = MaterialTheme.typography.labelLarge)
+        }
+    }
+    if (showGuide) {
+        AlertDialog(
+            onDismissRequest = { showGuide = false },
+            title = { Text(stringResource(R.string.history_cara_bagikan_judul)) },
+            text = { Text(stringResource(R.string.history_cara_bagikan_isi)) },
+            confirmButton = { TextButton(onClick = { showGuide = false }) { Text(stringResource(R.string.history_cara_bagikan_tutup)) } },
+        )
     }
 }
 

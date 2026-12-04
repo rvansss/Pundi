@@ -57,7 +57,7 @@ Tanda `[!]` = diblokir, lihat catatan di bawah tugas. Rujukan layar: D2-xx di Fi
 
 ## M6 Share-to-Pundi (FR-IMP-01..10, D2-03..07, D2-09, D2-22)
 - [x] T-060 ShareReceiverActivity + intent-filter ACTION_SEND text/plain
-- [ ] T-060a Tombol "Cara bagikan bukti" di keadaan kosong Riwayat D2-21 (menunggu alur Share-to-Pundi)
+- [x] T-060a Tombol "Cara bagikan bukti" di keadaan kosong Riwayat D2-21 (menunggu alur Share-to-Pundi)
 - [ ] T-061 Antarmuka parser + satu format sintetis (nominal, merchant, waktu) + golden test
 - [ ] T-062 Pembungkus ML Kit OCR + dukungan image/*
 - [ ] T-063 Layar Membaca Bukti D2-04
