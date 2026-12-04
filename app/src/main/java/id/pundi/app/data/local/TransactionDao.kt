@@ -31,6 +31,14 @@ interface TransactionDao {
     )
     fun observeTotal(type: String, fromMillis: Long, toMillis: Long): Flow<Long>
 
+    /** Total pengeluaran aktif per kategori pada [fromMillis, toMillis). Kategori tanpa transaksi tidak muncul. */
+    @Query(
+        "SELECT category_id AS categoryId, SUM(amount) AS total FROM `transaction` " +
+            "WHERE deleted_at IS NULL AND type = 'EXPENSE' AND occurred_at >= :fromMillis AND occurred_at < :toMillis " +
+            "GROUP BY category_id",
+    )
+    fun observeExpenseByCategory(fromMillis: Long, toMillis: Long): Flow<List<CategorySpent>>
+
     /** Semua transaksi aktif, terbaru dulu. Pengelompokan per hari dilakukan di domain (butuh zona waktu). */
     @Transaction
     @Query("SELECT * FROM `transaction` WHERE deleted_at IS NULL ORDER BY occurred_at DESC, created_at DESC")
@@ -47,3 +55,5 @@ interface TransactionDao {
     @Query("UPDATE `transaction` SET deleted_at = NULL, updated_at = :now WHERE id = :id")
     suspend fun restore(id: String, now: Long)
 }
+
+data class CategorySpent(val categoryId: String, val total: Long)
