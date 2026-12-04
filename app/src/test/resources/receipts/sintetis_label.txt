@@ -1,0 +1,5 @@
+BUKTI TRANSAKSI (CONTOH SINTETIS)
+Merchant: Warung Contoh Sejahtera
+Tanggal: 12 Mar 2026 14:30
+Total: Rp 25.000
+Status: Berhasil
