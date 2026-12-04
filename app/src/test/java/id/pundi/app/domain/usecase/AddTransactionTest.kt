@@ -1,8 +1,7 @@
 package id.pundi.app.domain.usecase
 
-import id.pundi.app.domain.model.Transaction
 import id.pundi.app.domain.model.TransactionType
-import id.pundi.app.domain.repository.TransactionRepository
+import id.pundi.app.testing.FakeTransactionRepository
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
@@ -11,13 +10,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-
-private class FakeTransactionRepository : TransactionRepository {
-    val saved = mutableListOf<Transaction>()
-    override suspend fun add(transaction: Transaction) {
-        saved += transaction
-    }
-}
 
 class AddTransactionTest {
     private val repo = FakeTransactionRepository()

@@ -22,13 +22,15 @@ Tanda `[!]` = diblokir, lihat catatan di bawah tugas. Rujukan layar: D2-xx di Fi
 - [x] T-016 Simpan → tutup sheet → snackbar sukses
 
 ## M2 Riwayat (FR-TRX-05..07, D2-10..12, D2-21)
-- [ ] T-020 Query transaksi per hari + subtotal + tes
-- [ ] T-021 Layar Riwayat D2-10 (daftar per hari)
-- [ ] T-022 Pencarian + filter chip
-- [ ] T-023 Layar Detail Transaksi D2-11
-- [ ] T-024 Ubah transaksi D2-12 + use case + tes
-- [ ] T-025 Hapus (soft delete) + Undo 5 detik + tes
-- [ ] T-026 Keadaan kosong D2-21
+- [x] T-020 Query transaksi per hari + subtotal + tes
+- [x] T-021 Layar Riwayat D2-10 (daftar per hari)
+- [x] T-022 Pencarian + filter chip
+- [x] T-022a Chip periode (pilih bulan) di Riwayat; ringkasan mengikuti bulan terpilih
+- [x] T-023 Layar Detail Transaksi D2-11
+- [x] T-024 Ubah transaksi: use case UpdateTransaction + EditTransactionViewModel + tes
+- [x] T-024a Layar Ubah Transaksi D2-12 (nominal via sheet keypad, chip kategori, tanggal, jam, catatan) + tombol Ubah di Detail + navigasi
+- [x] T-025 Hapus (soft delete) + Undo 5 detik + tes
+- [x] T-026 Keadaan kosong D2-21
 
 ## M3 Anggaran + Beranda (FR-BUD-01..06, FR-HOME-01, D2-01, D2-08, D2-16)
 - [ ] T-030 Room: Budget + DAO + tes migrasi
@@ -50,12 +52,14 @@ Tanda `[!]` = diblokir, lihat catatan di bawah tugas. Rujukan layar: D2-xx di Fi
 
 ## M6 Share-to-Pundi (FR-IMP-01..10, D2-03..07, D2-09, D2-22)
 - [ ] T-060 ShareReceiverActivity + intent-filter ACTION_SEND text/plain
+- [ ] T-060a Tombol "Cara bagikan bukti" di keadaan kosong Riwayat D2-21 (menunggu alur Share-to-Pundi)
 - [ ] T-061 Antarmuka parser + satu format sintetis (nominal, merchant, waktu) + golden test
 - [ ] T-062 Pembungkus ML Kit OCR + dukungan image/*
 - [ ] T-063 Layar Membaca Bukti D2-04
 - [ ] T-064 Layar Konfirmasi D2-05 + simpan
 - [ ] T-065 Layar Berhasil Dicatat D2-06
 - [ ] T-066 Antrean impor (Room) + Kotak Masuk D2-07
+- [ ] T-066a Chip filter Sumber di Riwayat (butuh sumber transaksi dari T-066)
 - [ ] T-067 Aturan merchant → saran kategori + tes
 - [ ] T-068 Pengaturan Impor Otomatis D2-09 (simpan otomatis ≥ 90%, hapus gambar)
 - [ ] T-069 Layar Bukti Tidak Terbaca D2-22 → isi manual

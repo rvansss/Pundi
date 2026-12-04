@@ -35,4 +35,14 @@ class DateLabelTest {
         assertEquals(19, result.hour)
         assertEquals(30, result.minute)
     }
+
+    @Test
+    fun jamTerpilihMempertahankanTanggal() {
+        val wib = ZoneId.of("Asia/Jakarta")
+        val before = LocalDate.of(2026, 11, 18).atTime(19, 5).atZone(wib).toInstant().toEpochMilli()
+        val result = Instant.ofEpochMilli(withPickedTime(before, 8, 30, wib)).atZone(wib)
+        assertEquals(LocalDate.of(2026, 11, 18), result.toLocalDate())
+        assertEquals(8, result.hour)
+        assertEquals(30, result.minute)
+    }
 }

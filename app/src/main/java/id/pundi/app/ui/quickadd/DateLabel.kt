@@ -29,3 +29,8 @@ fun withPickedDate(occurredAt: Long, pickedUtcMillis: Long, zone: ZoneId): Long 
     val time = Instant.ofEpochMilli(occurredAt).atZone(zone).toLocalTime()
     return picked.atTime(time).atZone(zone).toInstant().toEpochMilli()
 }
+
+/** Mengganti jam menit [occurredAt] (di zona perangkat), tanggalnya tetap. */
+fun withPickedTime(occurredAt: Long, hour: Int, minute: Int, zone: ZoneId): Long =
+    Instant.ofEpochMilli(occurredAt).atZone(zone).toLocalDate()
+        .atTime(hour, minute).atZone(zone).toInstant().toEpochMilli()

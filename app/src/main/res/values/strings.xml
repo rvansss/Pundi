@@ -29,6 +29,41 @@
 
     <string name="keypad_hapus">Hapus angka</string>
 
+    <string name="edit_title">Ubah Transaksi</string>
+    <string name="edit_nominal">Nominal</string>
+    <string name="edit_kategori">Kategori</string>
+    <string name="edit_tanggal">Tanggal</string>
+    <string name="edit_jam">Jam</string>
+    <string name="edit_catatan">Catatan</string>
+    <string name="edit_simpan">Simpan perubahan</string>
+    <string name="edit_tersimpan">Perubahan tersimpan</string>
+    <string name="edit_gagal">Gagal menyimpan perubahan. Coba lagi.</string>
+
+    <string name="detail_ubah">Ubah</string>
+    <string name="detail_hapus">Hapus</string>
+    <string name="detail_dihapus">Transaksi dihapus</string>
+    <string name="detail_urungkan">Urungkan</string>
+    <string name="detail_hapus_gagal">Gagal menghapus. Coba lagi.</string>
+    <string name="detail_title">Detail Transaksi</string>
+    <string name="detail_kembali">Kembali</string>
+    <string name="detail_kategori">Kategori</string>
+    <string name="detail_tanggal">Tanggal</string>
+    <string name="detail_jam">Jam</string>
+    <string name="detail_catatan">Catatan</string>
+    <string name="detail_tidak_ditemukan">Transaksi tidak ditemukan</string>
+
+    <string name="history_cari">Cari transaksi atau catatan</string>
+    <string name="history_kategori">Kategori</string>
+    <string name="history_semua_kategori">Semua kategori</string>
+    <string name="history_tidak_ada_hasil">Tidak ada transaksi yang cocok</string>
+    <string name="history_kosong_judul">Belum ada transaksi di %1$s</string>
+    <string name="history_kosong_isi">Catat pengeluaran pertamamu, atau bagikan bukti transaksi dari aplikasi bank/e-wallet.</string>
+    <string name="history_catat">Catat pengeluaran</string>
+    <string name="history_total_bulan">Total %1$s</string>
+    <string name="history_jumlah_transaksi">%1$d transaksi</string>
+    <string name="history_hari_ini">Hari ini · %1$s</string>
+    <string name="history_kemarin">Kemarin · %1$s</string>
+
     <string name="placeholder_segera">Segera hadir</string>
 
     <string-array name="bulan_singkat">
@@ -44,5 +79,30 @@
         <item>Okt</item>
         <item>Nov</item>
         <item>Des</item>
+    </string-array>
+
+    <string-array name="bulan_lengkap">
+        <item>Januari</item>
+        <item>Februari</item>
+        <item>Maret</item>
+        <item>April</item>
+        <item>Mei</item>
+        <item>Juni</item>
+        <item>Juli</item>
+        <item>Agustus</item>
+        <item>September</item>
+        <item>Oktober</item>
+        <item>November</item>
+        <item>Desember</item>
+    </string-array>
+
+    <string-array name="hari_singkat">
+        <item>Sen</item>
+        <item>Sel</item>
+        <item>Rab</item>
+        <item>Kam</item>
+        <item>Jum</item>
+        <item>Sab</item>
+        <item>Min</item>
     </string-array>
 </resources>

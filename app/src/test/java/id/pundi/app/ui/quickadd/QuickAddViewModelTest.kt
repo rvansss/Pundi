@@ -1,9 +1,8 @@
 package id.pundi.app.ui.quickadd
 
 import id.pundi.app.domain.model.Category
-import id.pundi.app.domain.model.Transaction
 import id.pundi.app.domain.repository.CategoryRepository
-import id.pundi.app.domain.repository.TransactionRepository
+import id.pundi.app.testing.FakeTransactionRepository
 import id.pundi.app.domain.usecase.AddTransaction
 import id.pundi.app.ui.components.KeypadKey
 import java.time.Clock
@@ -30,15 +29,6 @@ import org.junit.Test
 private class FakeCategoryRepository(initial: List<Category>) : CategoryRepository {
     val categories = MutableStateFlow(initial)
     override fun observeActive(): Flow<List<Category>> = categories
-}
-
-private class FakeTransactionRepository : TransactionRepository {
-    val saved = mutableListOf<Transaction>()
-    var failWith: Exception? = null
-    override suspend fun add(transaction: Transaction) {
-        failWith?.let { throw it }
-        saved += transaction
-    }
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
