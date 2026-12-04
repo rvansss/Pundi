@@ -33,6 +33,7 @@ private class FakeCategoryRepository(initial: List<Category>) : CategoryReposito
     override fun observeAll(): Flow<List<ManagedCategory>> = TODO("tidak dipakai")
     override suspend fun reorder(idsInOrder: List<String>) = TODO("tidak dipakai")
     override suspend fun setArchived(id: String, archived: Boolean) = TODO("tidak dipakai")
+    override suspend fun add(name: String, icon: String, colorHex: String): String = TODO("tidak dipakai")
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)

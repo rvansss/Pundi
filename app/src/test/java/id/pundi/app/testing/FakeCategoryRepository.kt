@@ -24,4 +24,10 @@ class FakeCategoryRepository(initial: List<Category>, archivedIds: Set<String> =
     override suspend fun setArchived(id: String, archived: Boolean) {
         entries.value = entries.value.map { if (it.category.id == id) it.copy(isArchived = archived) else it }
     }
+
+    override suspend fun add(name: String, icon: String, colorHex: String): String {
+        val id = "new-${entries.value.size}"
+        entries.value = entries.value + ManagedCategory(Category(id, name, icon, colorHex), isArchived = false, isDefault = false)
+        return id
+    }
 }

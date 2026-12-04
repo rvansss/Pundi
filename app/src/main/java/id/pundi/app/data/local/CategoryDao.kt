@@ -26,6 +26,9 @@ interface CategoryDao {
     @Query("SELECT * FROM category WHERE id = :id AND deleted_at IS NULL")
     suspend fun getById(id: String): CategoryEntity?
 
+    @Query("SELECT COALESCE(MAX(sort_order), -1) FROM category")
+    suspend fun maxSortOrder(): Int
+
     @Query("SELECT COUNT(*) FROM category")
     suspend fun count(): Int
 

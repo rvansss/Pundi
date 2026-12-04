@@ -96,6 +96,14 @@ class TransactionDaoTest {
     }
 
     @Test
+    fun maxSortOrder_returnsHighestSortOrder() = runBlocking {
+        val dao = db.categoryDao()
+        assertEquals(0, dao.maxSortOrder())
+        dao.insert(CategoryEntity("c9", "Z", "i", "#000000", "EXPENSE", 7, false, null, 1, 1))
+        assertEquals(7, dao.maxSortOrder())
+    }
+
+    @Test
     fun observeAll_includesArchived_excludesDeleted_andReorderAndArchiveWork() = runBlocking {
         val dao = db.categoryDao()
         dao.insert(CategoryEntity("c2", "B", "i", "#000000", "EXPENSE", 1, false, null, 1, 1))

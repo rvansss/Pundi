@@ -15,4 +15,7 @@ interface CategoryRepository {
     suspend fun reorder(idsInOrder: List<String>)
 
     suspend fun setArchived(id: String, archived: Boolean)
+
+    /** Menambah kategori pengeluaran kustom di urutan paling akhir. Mengembalikan id barunya. */
+    suspend fun add(name: String, icon: String, colorHex: String): String
 }

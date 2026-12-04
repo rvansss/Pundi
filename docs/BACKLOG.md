@@ -47,7 +47,8 @@ Tanda `[!]` = diblokir, lihat catatan di bawah tugas. Rujukan layar: D2-xx di Fi
 ## M4 Kategori (FR-CAT-01..03, D2-14..15)
 - [x] T-040 Data + domain Kelola Kategori: observeAll, urutkan, arsipkan/pulihkan (tidak boleh arsipkan kategori aktif terakhir) + tes
 - [x] T-040a Layar Kelola Kategori D2-14 (UI + ViewModel, urutkan dan arsipkan)
-- [ ] T-041 Kategori Baru D2-15 (nama, ikon, warna)
+- [x] T-041 Use case AddCategory (validasi nama, ikon, warna; urutan terakhir) + tes
+- [ ] T-041a Sheet Kategori Baru D2-15 (UI + ViewModel, 6 drawable ikon baru) dan sambungkan "+ Tambah kategori" di Kelola Kategori
 
 ## M5 Laporan (FR-RPT-01..03, D2-13)
 - [ ] T-050 Query agregat mingguan/bulanan + tes
