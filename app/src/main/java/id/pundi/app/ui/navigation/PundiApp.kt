@@ -37,6 +37,7 @@ import id.pundi.app.ui.components.showUndo
 import id.pundi.app.ui.detail.DetailScreen
 import id.pundi.app.ui.detail.UndoDeleteViewModel
 import id.pundi.app.ui.edit.EditTransactionScreen
+import id.pundi.app.ui.budget.BudgetScreen
 import id.pundi.app.ui.history.HistoryScreen
 import id.pundi.app.ui.quickadd.QuickAddScreen
 
@@ -74,6 +75,7 @@ fun PundiApp(navController: NavHostController = rememberNavController()) {
                             onTransactionClick = { navController.navigate(PundiRoute.detail(it)) },
                             onAddTransaction = { navController.navigate(PundiRoute.CATAT) },
                         )
+                        PundiTab.Anggaran -> BudgetScreen(onAturAnggaran = { /* D2-16, T-035 */ })
                         else -> PlaceholderScreen(stringResource(tab.label))
                     }
                 }

@@ -105,4 +105,19 @@
         <item>Sab</item>
         <item>Min</item>
     </string-array>
+    <string name="budget_terpakai">Terpakai</string>
+    <string name="budget_aman_per_hari">Aman/hari</string>
+    <string name="budget_per_kategori">Pengeluaran per kategori</string>
+    <string name="budget_atur">Atur</string>
+    <string name="budget_atur_anggaran">Atur anggaran</string>
+    <string name="budget_sisa_dari">sisa dari %1$s</string>
+    <string name="budget_dari">%1$s dari %2$s</string>
+    <string name="budget_persen">%1$d%%</string>
+    <string name="budget_status_aman">Aman</string>
+    <string name="budget_status_waspada">Waspada</string>
+    <string name="budget_status_terlampaui">Terlampaui</string>
+    <string name="budget_kosong_judul">Belum ada anggaran</string>
+    <string name="budget_kosong_isi">Atur batas per kategori untuk memantau pengeluaranmu bulan ini.</string>
+    <string name="budget_donut_cd">Sisa anggaran %1$s dari %2$s, periode %3$s</string>
+    <string name="budget_baris_cd">%1$s, %2$d%%, %3$s, %4$s</string>
 </resources>
