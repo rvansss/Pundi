@@ -190,4 +190,11 @@
     <string name="laporan_sama">Sama seperti %1$s</string>
     <string name="laporan_pekan_lalu">pekan lalu</string>
     <string name="laporan_kosong">Belum ada pengeluaran di periode ini</string>
+    <string name="laporan_per_minggu">Per minggu</string>
+    <string name="laporan_per_hari">Per hari</string>
+    <string name="laporan_minggu_ini">Minggu ini %1$s</string>
+    <string name="laporan_hari_ini">Hari ini %1$s</string>
+    <string name="laporan_per_kategori">Per kategori</string>
+    <string name="laporan_grafik_item">%1$s, %2$s</string>
+    <string name="laporan_kategori_cd">%1$s, %2$s, %3$d%% dari total</string>
 </resources>

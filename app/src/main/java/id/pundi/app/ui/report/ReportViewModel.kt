@@ -27,6 +27,7 @@ data class ReportUiState(
     val mode: ReportMode,
     val range: ReportRange,
     val canGoNext: Boolean,
+    val today: LocalDate,
     val report: Report? = null,
 )
 
@@ -39,7 +40,7 @@ class ReportViewModel @Inject constructor(private val observeReport: ObserveRepo
     private fun stateOf(s: Selection, report: Report? = null): ReportUiState {
         val range = reportRange(s.mode, s.anchor)
         val canGoNext = nextReportRange(s.mode, range).start <= LocalDate.now(clock)
-        return ReportUiState(s.mode, range, canGoNext, report)
+        return ReportUiState(s.mode, range, canGoNext, LocalDate.now(clock), report)
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
