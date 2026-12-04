@@ -51,7 +51,7 @@ Tanda `[!]` = diblokir, lihat catatan di bawah tugas. Rujukan layar: D2-xx di Fi
 - [x] T-041a Sheet Kategori Baru D2-15 (UI + ViewModel, 6 drawable ikon baru) dan sambungkan "+ Tambah kategori" di Kelola Kategori
 
 ## M5 Laporan (FR-RPT-01..03, D2-13)
-- [ ] T-050 Query agregat mingguan/bulanan + tes
+- [x] T-050 Agregasi laporan mingguan/bulanan (buildReport, ObserveReport: total, perbandingan, rata-rata, batang, kategori) + tes
 - [ ] T-051 Layar Laporan D2-13: toggle, total, perbandingan
 - [ ] T-052 Grafik batang + komposisi kategori
 
