@@ -71,6 +71,30 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun migrate3To4_existingTransactionsBecomeManual() {
+        helper.createDatabase(DB_NAME, 3).apply {
+            execSQL(
+                "INSERT INTO category (id, name, icon, color_hex, type, sort_order, is_default, " +
+                    "archived_at, created_at, updated_at, deleted_at) " +
+                    "VALUES ('c1','Makan','restaurant','#7A9E7E','EXPENSE',0,0,NULL,1,1,NULL)",
+            )
+            execSQL(
+                "INSERT INTO `transaction` (id, amount, type, category_id, note, occurred_at, " +
+                    "created_at, updated_at, deleted_at) VALUES ('t1',25000,'EXPENSE','c1',NULL,1,1,1,NULL)",
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(DB_NAME, 4, true, MIGRATION_3_4)
+
+        db.query("SELECT amount, source FROM `transaction` WHERE id = 't1'").use {
+            it.moveToFirst()
+            assertEquals(25_000L, it.getLong(0))
+            assertEquals("MANUAL", it.getString(1))
+        }
+    }
+
     private companion object {
         const val DB_NAME = "migration-test"
     }

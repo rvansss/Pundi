@@ -1,6 +1,7 @@
 package id.pundi.app.ui.importer
 
 import id.pundi.app.domain.model.Category
+import id.pundi.app.domain.model.TransactionSource
 import id.pundi.app.domain.usecase.AddTransaction
 import id.pundi.app.importer.ParsedReceipt
 import id.pundi.app.importer.PendingReceipt
@@ -65,6 +66,7 @@ class ConfirmReceiptViewModelTest {
         assertEquals(45_000L, tx.amount)
         assertEquals("c2", tx.categoryId)
         assertEquals("Makan siang", tx.note)
+        assertEquals(TransactionSource.SHARE, tx.source)
         assertEquals(at.toInstant(ZoneOffset.UTC).toEpochMilli(), tx.occurredAt)
         assertNull(pending.receipt)
     }

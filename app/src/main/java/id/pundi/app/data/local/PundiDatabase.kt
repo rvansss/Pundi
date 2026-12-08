@@ -5,7 +5,7 @@ import androidx.room.RoomDatabase
 
 @Database(
     entities = [CategoryEntity::class, TransactionEntity::class, BudgetEntity::class, ImportQueueEntity::class],
-    version = 3,
+    version = 4,
     exportSchema = true,
 )
 abstract class PundiDatabase : RoomDatabase() {

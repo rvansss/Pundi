@@ -1,6 +1,7 @@
 package id.pundi.app.domain.usecase
 
 import id.pundi.app.domain.model.Transaction
+import id.pundi.app.domain.model.TransactionSource
 import id.pundi.app.domain.model.TransactionType
 import id.pundi.app.domain.repository.TransactionRepository
 import java.time.Clock
@@ -23,6 +24,7 @@ class AddTransaction @Inject constructor(
         occurredAt: Long,
         note: String? = null,
         type: TransactionType = TransactionType.EXPENSE,
+        source: TransactionSource = TransactionSource.MANUAL,
     ): AddTransactionResult {
         if (amount !in MIN_AMOUNT..MAX_AMOUNT) return AddTransactionResult.InvalidAmount
         if (categoryId.isBlank()) return AddTransactionResult.MissingCategory
@@ -37,6 +39,7 @@ class AddTransaction @Inject constructor(
             occurredAt = occurredAt,
             createdAt = now,
             updatedAt = now,
+            source = source,
         )
         repository.add(transaction)
         return AddTransactionResult.Success(transaction)

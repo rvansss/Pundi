@@ -48,3 +48,10 @@ val MIGRATION_2_3 = object : Migration(2, 3) {
         db.execSQL("CREATE INDEX IF NOT EXISTS `index_import_queue_status` ON `import_queue` (`status`)")
     }
 }
+
+/** v3 → v4: kolom `source` transaksi (MANUAL/SHARE) untuk filter Sumber (T-066b). */
+val MIGRATION_3_4 = object : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `transaction` ADD COLUMN `source` TEXT NOT NULL DEFAULT 'MANUAL'")
+    }
+}

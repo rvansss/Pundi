@@ -31,6 +31,7 @@ private fun TransactionWithCategory.toHistoryItem() = HistoryItem(
         occurredAt = transaction.occurredAt,
         createdAt = transaction.createdAt,
         updatedAt = transaction.updatedAt,
+        source = transaction.source.toTransactionSource(),
     ),
     category = Category(category.id, category.name, category.icon, category.colorHex),
 )

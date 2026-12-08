@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import id.pundi.app.domain.model.Category
 import id.pundi.app.domain.repository.CategoryRepository
+import id.pundi.app.domain.model.TransactionSource
 import id.pundi.app.domain.usecase.AddTransaction
 import id.pundi.app.domain.usecase.AddTransactionResult
 import id.pundi.app.importer.PendingReceipt
@@ -93,7 +94,7 @@ class ConfirmReceiptViewModel @Inject constructor(
         viewModelScope.launch {
             val event = try {
                 val millis = state.occurredAt.atZone(clock.zone).toInstant().toEpochMilli()
-                when (val result = addTransaction(state.amount, category.id, millis, state.note)) {
+                when (val result = addTransaction(state.amount, category.id, millis, state.note, source = TransactionSource.SHARE)) {
                     is AddTransactionResult.Success -> ConfirmReceiptEvent.Saved(result.transaction.id).also { pending.clear() }
                     else -> ConfirmReceiptEvent.Failed
                 }
