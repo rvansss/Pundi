@@ -18,6 +18,10 @@ object PundiRoute {
     const val KELOLA_KATEGORI = "kategori/kelola"
     const val MEMBACA_BUKTI = "impor/membaca"
     const val KONFIRMASI_IMPOR = "impor/konfirmasi"
+    const val BERHASIL_IMPOR = "impor/berhasil/{id}"
+
+    fun berhasilImpor(id: String) = "impor/berhasil/$id"
+
     const val DETAIL = "detail/{id}"
 
     fun detail(id: String) = "detail/$id"

@@ -63,7 +63,9 @@ Tanda `[!]` = diblokir, lihat catatan di bawah tugas. Rujukan layar: D2-xx di Fi
 - [x] T-063 Layar Membaca Bukti D2-04
 - [x] T-064 ViewModel Konfirmasi D2-05 + simpan (PendingReceipt, AddTransaction) + tes
 - [x] T-064a Layar Konfirmasi D2-05 (UI, route KONFIRMASI_IMPOR, 13 string konfirmasi_*, sambung dari Membaca Bukti); draf ada di `git stash` cabang ini
-- [ ] T-065 Layar Berhasil Dicatat D2-06
+- [x] T-065 Layar Berhasil Dicatat D2-06 (route BERHASIL_IMPOR, sambung dari Konfirmasi); dibuat tanpa akses Figma
+- [ ] T-065a Sesuaikan D2-06 dengan frame Figma (tata letak, teks, sisa anggaran bila ada)
+- [ ] T-065b Tes ViewModel/UI D2-06 (ui-tester)
 - [ ] T-066 Antrean impor (Room) + Kotak Masuk D2-07
 - [ ] T-066a Chip filter Sumber di Riwayat (butuh sumber transaksi dari T-066)
 - [ ] T-067 Aturan merchant → saran kategori + tes

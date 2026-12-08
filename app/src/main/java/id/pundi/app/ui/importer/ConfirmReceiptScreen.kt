@@ -58,7 +58,7 @@ private val timeFormat = DateTimeFormatter.ofPattern("d MMM yyyy · HH.mm", Loca
 @Composable
 fun ConfirmReceiptScreen(
     onClose: () -> Unit,
-    onSaved: () -> Unit,
+    onSaved: (transactionId: String) -> Unit,
     onSaveFailed: () -> Unit,
     viewModel: ConfirmReceiptViewModel = hiltViewModel(),
 ) {
@@ -69,7 +69,7 @@ fun ConfirmReceiptScreen(
     LaunchedEffect(viewModel) {
         viewModel.events.collect {
             when (it) {
-                ConfirmReceiptEvent.Saved -> currentSaved()
+                is ConfirmReceiptEvent.Saved -> currentSaved(it.transactionId)
                 ConfirmReceiptEvent.Failed -> currentFailed()
                 ConfirmReceiptEvent.Closed -> currentClose()
             }

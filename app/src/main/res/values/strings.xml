@@ -218,4 +218,8 @@
     <string name="konfirmasi_ganti_cd">Ganti kategori, saat ini %1$s</string>
     <string name="konfirmasi_simpan">Simpan Transaksi</string>
     <string name="konfirmasi_abaikan">Abaikan</string>
+    <string name="berhasil_judul">Berhasil dicatat</string>
+    <string name="berhasil_ringkasan">%1$s · %2$s</string>
+    <string name="berhasil_lihat_detail">Lihat Detail</string>
+    <string name="berhasil_selesai">Selesai</string>
 </resources>

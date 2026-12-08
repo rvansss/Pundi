@@ -37,7 +37,7 @@ data class ConfirmReceiptUiState(
 }
 
 sealed interface ConfirmReceiptEvent {
-    data object Saved : ConfirmReceiptEvent
+    data class Saved(val transactionId: String) : ConfirmReceiptEvent
     data object Failed : ConfirmReceiptEvent
     /** Tidak ada bukti menunggu (mis. proses dimulai ulang) atau pengguna memilih Abaikan. */
     data object Closed : ConfirmReceiptEvent
@@ -93,8 +93,8 @@ class ConfirmReceiptViewModel @Inject constructor(
         viewModelScope.launch {
             val event = try {
                 val millis = state.occurredAt.atZone(clock.zone).toInstant().toEpochMilli()
-                when (addTransaction(state.amount, category.id, millis, state.note)) {
-                    is AddTransactionResult.Success -> ConfirmReceiptEvent.Saved.also { pending.clear() }
+                when (val result = addTransaction(state.amount, category.id, millis, state.note)) {
+                    is AddTransactionResult.Success -> ConfirmReceiptEvent.Saved(result.transaction.id).also { pending.clear() }
                     else -> ConfirmReceiptEvent.Failed
                 }
             } catch (e: CancellationException) {

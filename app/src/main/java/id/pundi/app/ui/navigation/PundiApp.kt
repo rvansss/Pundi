@@ -45,6 +45,8 @@ import id.pundi.app.ui.report.ReportScreen
 import id.pundi.app.ui.home.HomeScreen
 import id.pundi.app.ui.importer.ConfirmReceiptScreen
 import id.pundi.app.ui.importer.ReadingReceiptScreen
+import id.pundi.app.ui.importer.SavedReceiptScreen
+import id.pundi.app.ui.importer.SavedReceiptViewModel
 import id.pundi.app.ui.quickadd.QuickAddScreen
 
 @Composable
@@ -147,14 +149,27 @@ fun PundiApp(navController: NavHostController = rememberNavController()) {
                 )
             }
             composable(PundiRoute.KONFIRMASI_IMPOR) {
-                // Placeholder: D2-06 (tersimpan) menggantikan kembali-saja setelah simpan.
                 ConfirmReceiptScreen(
                     onClose = { navController.popBackStack() },
-                    onSaved = {
-                        navController.popBackStack()
-                        scope.launch { snackbarHostState.showSnackbar(savedMessage) }
+                    onSaved = { id ->
+                        navController.navigate(PundiRoute.berhasilImpor(id)) {
+                            popUpTo(PundiRoute.KONFIRMASI_IMPOR) { inclusive = true }
+                        }
                     },
                     onSaveFailed = { scope.launch { snackbarHostState.showSnackbar(failedMessage) } },
+                )
+            }
+            composable(
+                PundiRoute.BERHASIL_IMPOR,
+                arguments = listOf(navArgument(SavedReceiptViewModel.ID_ARG) { type = NavType.StringType }),
+            ) {
+                SavedReceiptScreen(
+                    onDetail = { id ->
+                        navController.navigate(PundiRoute.detail(id)) {
+                            popUpTo(PundiRoute.BERHASIL_IMPOR) { inclusive = true }
+                        }
+                    },
+                    onDone = { navController.popBackStack() },
                 )
             }
             composable(PundiRoute.CATAT) {
