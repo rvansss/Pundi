@@ -26,3 +26,25 @@ val MIGRATION_1_2 = object : Migration(1, 2) {
         )
     }
 }
+
+/** v2 → v3: tabel `import_queue` antrean Share-to-Pundi (T-066). */
+val MIGRATION_2_3 = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `import_queue` (" +
+                "`id` TEXT NOT NULL, `amount` INTEGER NOT NULL, `merchant` TEXT, " +
+                "`occurred_at` INTEGER NOT NULL, `source` TEXT NOT NULL, " +
+                "`suggested_category_id` TEXT, `confidence` INTEGER NOT NULL, " +
+                "`status` TEXT NOT NULL, `transaction_id` TEXT, " +
+                "`created_at` INTEGER NOT NULL, `updated_at` INTEGER NOT NULL, " +
+                "PRIMARY KEY(`id`), " +
+                "FOREIGN KEY(`suggested_category_id`) REFERENCES `category`(`id`) " +
+                "ON UPDATE NO ACTION ON DELETE SET NULL )",
+        )
+        db.execSQL(
+            "CREATE INDEX IF NOT EXISTS `index_import_queue_suggested_category_id` " +
+                "ON `import_queue` (`suggested_category_id`)",
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_import_queue_status` ON `import_queue` (`status`)")
+    }
+}
