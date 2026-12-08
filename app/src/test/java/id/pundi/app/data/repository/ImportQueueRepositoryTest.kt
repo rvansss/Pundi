@@ -20,6 +20,7 @@ private class FakeImportQueueDao : ImportQueueDao {
     override suspend fun insert(item: ImportQueueEntity) { rows.value = rows.value + item }
     override fun observePending() =
         rows.map { r -> r.filter { it.status == "PENDING" }.sortedByDescending { it.createdAt } }
+    override suspend fun get(id: String) = rows.value.firstOrNull { it.id == id }
     override fun observePendingCount() = rows.map { r -> r.count { it.status == "PENDING" } }
     override suspend fun setStatus(id: String, status: String, transactionId: String?, now: Long) {
         rows.value = rows.value.map {
@@ -44,6 +45,8 @@ class ImportQueueRepositoryTest {
         assertEquals(ImportStatus.PENDING, item.status)
         assertEquals(1_000L, item.createdAt)
         assertEquals(1, repo.observePendingCount().first())
+        assertEquals(item, repo.get(id))
+        assertNull(repo.get("tidak-ada"))
     }
 
     @Test fun setujuiMenyimpanTransaksiDanKeluarDariPending() = runBlocking {

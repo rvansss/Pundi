@@ -21,6 +21,8 @@ class ImportQueueRepositoryImpl @Inject constructor(
 
     override fun observePendingCount(): Flow<Int> = dao.observePendingCount()
 
+    override suspend fun get(id: String): ImportItem? = dao.get(id)?.toDomain()
+
     override suspend fun enqueue(
         amount: Long,
         merchant: String?,

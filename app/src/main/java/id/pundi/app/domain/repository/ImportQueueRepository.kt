@@ -11,6 +11,8 @@ interface ImportQueueRepository {
 
     fun observePendingCount(): Flow<Int>
 
+    suspend fun get(id: String): ImportItem?
+
     /** Menambah item PENDING (atau [status] lain, mis. AUTO_SAVED + [transactionId]); mengembalikan id. */
     suspend fun enqueue(
         amount: Long,

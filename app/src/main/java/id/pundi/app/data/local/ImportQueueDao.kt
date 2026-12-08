@@ -13,6 +13,9 @@ interface ImportQueueDao {
     @Query("SELECT * FROM import_queue WHERE status = 'PENDING' ORDER BY created_at DESC")
     fun observePending(): Flow<List<ImportQueueEntity>>
 
+    @Query("SELECT * FROM import_queue WHERE id = :id")
+    suspend fun get(id: String): ImportQueueEntity?
+
     @Query("SELECT COUNT(*) FROM import_queue WHERE status = 'PENDING'")
     fun observePendingCount(): Flow<Int>
 

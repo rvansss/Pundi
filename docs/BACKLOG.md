@@ -68,7 +68,8 @@ Tanda `[!]` = diblokir, lihat catatan di bawah tugas. Rujukan layar: D2-xx di Fi
 - [x] T-065b Tes ViewModel D2-06 + hitungan sisa anggaran (tes Compose UI belum)
 - [x] T-066 Antrean impor (Room): tabel import_queue, migrasi 2→3, ImportQueueRepository + tes
 - [x] T-066b Kolom `source` di transaction (migrasi 3→4, default MANUAL, SHARE dari impor) + tes migrasi
-- [ ] T-066c Use case Setujui/Abaikan/Urungkan/Setujui yang yakin (≥ 90%) + alur Membaca Bukti masuk antrean
+- [x] T-066c Use case Setujui/Abaikan/Urungkan/Setujui yang yakin (≥ 90%) + tes
+- [ ] T-066e Alur Membaca Bukti → antrean: tiap bukti terbaca jadi PENDING; Konfirmasi D2-05 memakai item antrean (Simpan → CONFIRMED, Abaikan → DISMISSED, tutup → tetap PENDING). Keputusan pemilik produk 2026-12-08
 - [ ] T-066d Layar Kotak Masuk D2-07 (Perlu Dikonfirmasi) + route + tes
 - [ ] T-066a Chip filter Sumber di Riwayat (butuh kolom source dari T-066b)
 - [ ] T-067 Aturan merchant → saran kategori + tes
