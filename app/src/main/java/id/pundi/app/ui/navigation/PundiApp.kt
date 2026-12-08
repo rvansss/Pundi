@@ -163,14 +163,7 @@ fun PundiApp(navController: NavHostController = rememberNavController()) {
                 PundiRoute.BERHASIL_IMPOR,
                 arguments = listOf(navArgument(SavedReceiptViewModel.ID_ARG) { type = NavType.StringType }),
             ) {
-                SavedReceiptScreen(
-                    onDetail = { id ->
-                        navController.navigate(PundiRoute.detail(id)) {
-                            popUpTo(PundiRoute.BERHASIL_IMPOR) { inclusive = true }
-                        }
-                    },
-                    onDone = { navController.popBackStack() },
-                )
+                SavedReceiptScreen(onBeranda = { navController.navigateToTab(PundiTab.Beranda) })
             }
             composable(PundiRoute.CATAT) {
                 QuickAddScreen(
