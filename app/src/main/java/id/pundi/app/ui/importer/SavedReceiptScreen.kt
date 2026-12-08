@@ -98,10 +98,17 @@ fun SavedReceiptContent(state: SavedReceiptUiState, onBeranda: () -> Unit) {
     }
 }
 
+/** Sisa anggaran (tidak negatif) dan persen sisanya, dibulatkan ke bawah. */
+internal data class BudgetLeft(val amount: Long, val percent: Int)
+
+internal fun budgetLeft(line: BudgetLine): BudgetLeft {
+    val left = (line.limit - line.spent).coerceAtLeast(0)
+    return BudgetLeft(left, if (line.limit > 0) (left * 100 / line.limit).toInt() else 0)
+}
+
 @Composable
 private fun BudgetLeftCard(line: BudgetLine) {
-    val left = (line.limit - line.spent).coerceAtLeast(0)
-    val leftPercent = if (line.limit > 0) (left * 100 / line.limit).toInt() else 0
+    val (left, leftPercent) = budgetLeft(line)
     val color = statusColor(line.status)
     Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface, shadowElevation = 8.dp, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.semantics(mergeDescendants = true) {}.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
