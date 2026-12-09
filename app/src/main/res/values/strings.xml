@@ -247,4 +247,24 @@
     <string name="inbox_setujui_cd">Setujui %1$s</string>
     <string name="inbox_setujui_yakin">Setujui saran yang yakin (%1$d)</string>
     <string name="inbox_kosong">Tidak ada bukti yang menunggu konfirmasi.</string>
+    <string name="impor_judul">Impor Otomatis</string>
+    <string name="impor_kembali">Kembali</string>
+    <string name="impor_intro_judul">Bagikan bukti, Pundi yang mencatat</string>
+    <string name="impor_intro_isi">Di aplikasi bank atau e-wallet, tekan Bagikan lalu pilih Pundi. Nominal, merchant, dan waktu terisi otomatis.</string>
+    <string name="impor_langkah1">1 Buka bukti</string>
+    <string name="impor_langkah2">2 Bagikan</string>
+    <string name="impor_langkah3">3 Konfirmasi</string>
+    <string name="impor_label_pengaturan">PENGATURAN</string>
+    <string name="impor_terima_judul">Terima bukti dari share</string>
+    <string name="impor_terima_isi">Pundi muncul di menu Bagikan</string>
+    <string name="impor_simpan_judul">Simpan otomatis jika yakin ≥ 90%</string>
+    <string name="impor_simpan_isi">Tanpa layar konfirmasi, bisa diurungkan</string>
+    <string name="impor_ingat_judul">Ingat kategori per merchant</string>
+    <string name="impor_ingat_isi">Merchant yang sama langsung disarankan kategori yang sama</string>
+    <string name="impor_hapus_judul">Hapus gambar setelah dibaca</string>
+    <string name="impor_hapus_isi">Hanya angka &amp; teks yang disimpan</string>
+    <string name="impor_label_aturan">ATURAN MERCHANT</string>
+    <string name="impor_aturan_panah">→ %1$s</string>
+    <string name="impor_aturan_kosong">Belum ada aturan. Aturan muncul saat kamu memilih Ingat di Konfirmasi.</string>
+    <string name="impor_privasi">Pundi tidak pernah meminta PIN, password, atau nomor rekening.</string>
 </resources>

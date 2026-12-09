@@ -44,6 +44,7 @@ import id.pundi.app.ui.history.HistoryScreen
 import id.pundi.app.ui.report.ReportScreen
 import id.pundi.app.ui.home.HomeScreen
 import id.pundi.app.ui.importer.ConfirmReceiptScreen
+import id.pundi.app.ui.importer.ImportSettingsScreen
 import id.pundi.app.ui.importer.InboxScreen
 import id.pundi.app.ui.importer.ReadingReceiptScreen
 import id.pundi.app.ui.importer.SavedReceiptScreen
@@ -175,6 +176,9 @@ fun PundiApp(navController: NavHostController = rememberNavController()) {
                         navController.navigate(PundiRoute.KOTAK_MASUK) { popUpTo(PundiRoute.BERHASIL_IMPOR) { inclusive = true } }
                     },
                 )
+            }
+            composable(PundiRoute.IMPOR_OTOMATIS) {
+                ImportSettingsScreen(onBack = { navController.popBackStack() })
             }
             composable(PundiRoute.KOTAK_MASUK) {
                 InboxScreen(onBack = { navController.popBackStack() })
