@@ -38,15 +38,18 @@ import id.pundi.app.ui.theme.PundiTheme
 fun ReadingReceiptScreen(
     onClose: () -> Unit,
     onSelesai: () -> Unit,
+    onTersimpanOtomatis: (transactionId: String) -> Unit,
     onTidakTerbaca: () -> Unit,
     viewModel: ReadingReceiptViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val currentSelesai by rememberUpdatedState(onSelesai)
+    val currentTersimpan by rememberUpdatedState(onTersimpanOtomatis)
     val currentTidakTerbaca by rememberUpdatedState(onTidakTerbaca)
     LaunchedEffect(state) {
-        when (state) {
+        when (val s = state) {
             is ReadingReceiptState.Selesai -> currentSelesai()
+            is ReadingReceiptState.TersimpanOtomatis -> currentTersimpan(s.transactionId)
             ReadingReceiptState.TidakTerbaca -> currentTidakTerbaca()
             ReadingReceiptState.Membaca -> Unit
         }

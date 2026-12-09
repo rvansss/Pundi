@@ -146,6 +146,11 @@ fun PundiApp(navController: NavHostController = rememberNavController()) {
                             popUpTo(PundiRoute.MEMBACA_BUKTI) { inclusive = true }
                         }
                     },
+                    onTersimpanOtomatis = { id ->
+                        navController.navigate(PundiRoute.berhasilImpor(id)) {
+                            popUpTo(PundiRoute.MEMBACA_BUKTI) { inclusive = true }
+                        }
+                    },
                     onTidakTerbaca = { navController.popBackStack() },
                 )
             }

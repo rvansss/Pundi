@@ -4,6 +4,7 @@ import id.pundi.app.domain.model.Category
 import id.pundi.app.data.repository.FakeMerchantRuleDao
 import id.pundi.app.data.repository.MerchantRuleRepositoryImpl
 import id.pundi.app.domain.model.ImportSource
+import id.pundi.app.domain.repository.ImportSettings
 import id.pundi.app.domain.model.ImportStatus
 import id.pundi.app.domain.model.TransactionSource
 import id.pundi.app.domain.usecase.AddTransaction
@@ -13,6 +14,7 @@ import id.pundi.app.importer.ParsedReceipt
 import id.pundi.app.importer.PendingReceipt
 import id.pundi.app.testing.FakeCategoryRepository
 import id.pundi.app.testing.FakeImportQueueRepository
+import id.pundi.app.testing.FakeImportSettingsRepository
 import id.pundi.app.testing.FakeTransactionRepository
 import java.time.Clock
 import java.time.Instant
@@ -40,6 +42,7 @@ class ConfirmReceiptViewModelTest {
     private val txRepo = FakeTransactionRepository()
     private val pending = PendingReceipt()
     private val queue = FakeImportQueueRepository()
+    private var settings = ImportSettings()
     private val rules = MerchantRuleRepositoryImpl(FakeMerchantRuleDao(), clock)
 
     /** Meniru Membaca Bukti: bukti masuk antrean PENDING lalu dititipkan ke [pending]. */
@@ -54,7 +57,7 @@ class ConfirmReceiptViewModelTest {
 
     private fun viewModel() =
         AddTransaction(txRepo, clock).let { add ->
-            ConfirmReceiptViewModel(FakeCategoryRepository(listOf(makan, transport)), ApproveImport(queue, add), DismissImport(queue), rules, pending, clock)
+            ConfirmReceiptViewModel(FakeCategoryRepository(listOf(makan, transport)), ApproveImport(queue, add), DismissImport(queue), rules, FakeImportSettingsRepository(settings), pending, clock)
         }
 
     @Test
@@ -89,6 +92,15 @@ class ConfirmReceiptViewModelTest {
         vm.onSave()
         vm.events.first()
         assertNull(rules.categoryFor("Warung Bu Sri"))
+    }
+
+    @Test
+    fun bawaanIngat_mengikutiPengaturanImpor() = runTest {
+        settings = ImportSettings(rememberMerchant = false)
+        offer(ParsedReceipt(45_000, "Warung Bu Sri", null, 70))
+        val vm = viewModel()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+        assertEquals(false, vm.uiState.value.remember)
     }
 
     @Test

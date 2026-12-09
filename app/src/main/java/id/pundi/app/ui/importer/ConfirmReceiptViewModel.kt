@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import id.pundi.app.domain.model.Category
 import id.pundi.app.domain.repository.CategoryRepository
+import id.pundi.app.domain.repository.ImportSettingsRepository
 import id.pundi.app.domain.repository.MerchantRuleRepository
 import id.pundi.app.domain.usecase.ApproveImport
 import id.pundi.app.domain.usecase.DismissImport
@@ -19,6 +20,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -54,6 +57,7 @@ class ConfirmReceiptViewModel @Inject constructor(
     private val approveImport: ApproveImport,
     private val dismissImport: DismissImport,
     private val merchantRules: MerchantRuleRepository,
+    settings: ImportSettingsRepository,
     private val pending: PendingReceipt,
     private val clock: Clock,
 ) : ViewModel() {
@@ -80,6 +84,11 @@ class ConfirmReceiptViewModel @Inject constructor(
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ConfirmReceiptUiState())
 
     init {
+        // Bawaan toggle "Ingat" dari Pengaturan Impor; tidak menimpa pilihan pengguna yang sudah berubah.
+        viewModelScope.launch {
+            val default = runCatching { settings.settings.first().rememberMerchant }.getOrDefault(true)
+            edits.update { if (it.remember) it.copy(remember = default) else it }
+        }
         if (receipt == null || pending.queueId == null) _events.trySend(ConfirmReceiptEvent.Closed)
     }
 

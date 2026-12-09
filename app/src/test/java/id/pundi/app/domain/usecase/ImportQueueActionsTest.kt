@@ -25,6 +25,7 @@ class ImportQueueActionsTest {
     private val dismiss = DismissImport(queue)
     private val undo = UndoAutoSavedImport(queue, DeleteTransaction(txRepo, clock))
     private val approveConfident = ApproveConfidentImports(queue, approve)
+    private val autoSave = AutoSaveImport(queue, AddTransaction(txRepo, clock))
 
     private fun enqueue(
         amount: Long = 25_000L,
@@ -109,5 +110,20 @@ class ImportQueueActionsTest {
         assertEquals(ImportStatus.PENDING, status(tanpaKategori))
         assertEquals(ImportStatus.DISMISSED, status(sudahAbaikan))
         assertEquals(0, approveConfident())
+    }
+
+    @Test fun simpanOtomatis_yakinDanBerSaran_jadiAutoSavedDenganTransaksiShare() = runBlocking {
+        val id = enqueue(confidence = 90)
+        val txId = autoSave(id)
+        assertEquals(txId, txRepo.saved.single().id)
+        assertEquals(TransactionSource.SHARE, txRepo.saved.single().source)
+        assertEquals(ImportStatus.AUTO_SAVED, status(id))
+        assertEquals(txId, runBlocking { queue.get(id)!!.transactionId })
+    }
+
+    @Test fun simpanOtomatis_kurangYakinAtauTanpaSaran_tidakMenyimpan() = runBlocking {
+        assertNull(autoSave(enqueue(confidence = 89)))
+        assertNull(autoSave(enqueue(category = null)))
+        assertEquals(0, txRepo.saved.size)
     }
 }

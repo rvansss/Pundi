@@ -78,7 +78,7 @@ Tanda `[!]` = diblokir, lihat catatan di bawah tugas. Rujukan layar: D2-xx di Fi
 - [x] T-067a Terapkan saran kategori: Membaca Bukti mengisi suggestedCategoryId dari SuggestCategory; Konfirmasi D2-05 memilihnya lebih dulu
 - [x] T-067b Toggle "Ingat merchant ini" di Konfirmasi D2-05 dan setujui di Kotak Masuk → MerchantRuleRepository.remember
 - [x] T-068 Pengaturan Impor Otomatis (data): ImportSettings di DataStore (terima share, simpan otomatis, ingat merchant, hapus gambar) + tes
-- [ ] T-068a Simpan otomatis: bukti ≥ 90% dengan saran kategori dan pengaturan aktif → transaksi + item AUTO_SAVED (lewat ImportSettings); toggle Ingat di Konfirmasi memakai bawaan rememberMerchant
+- [x] T-068a Simpan otomatis: bukti ≥ 90% dengan saran kategori dan pengaturan aktif → transaksi + item AUTO_SAVED (lewat ImportSettings); toggle Ingat di Konfirmasi memakai bawaan rememberMerchant
 - [ ] T-068b Layar Pengaturan Impor Otomatis D2-09 (Figma 7:1303): 4 toggle + daftar aturan merchant + route; butuh MerchantRuleRepository.observeAll
 - [ ] T-068c Toggle "Terima bukti dari share" mengaktifkan/menonaktifkan ShareReceiverActivity (PackageManager)
 - [ ] T-068d Kartu "Tersimpan otomatis · Urungkan" di Kotak Masuk D2-07 (item AUTO_SAVED + UndoAutoSavedImport)

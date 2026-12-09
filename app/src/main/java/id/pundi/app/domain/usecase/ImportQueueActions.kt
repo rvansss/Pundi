@@ -67,3 +67,27 @@ class ApproveConfidentImports @Inject constructor(
         const val CONFIDENT_THRESHOLD = 90
     }
 }
+
+/**
+ * Simpan otomatis (D2-09): item PENDING dengan keyakinan ≥ [ApproveConfidentImports.CONFIDENT_THRESHOLD] dan saran
+ * kategori menjadi transaksi SHARE + status AUTO_SAVED (bisa diurungkan). Mengembalikan id transaksi, atau null
+ * tanpa efek samping bila syarat tidak terpenuhi.
+ */
+class AutoSaveImport @Inject constructor(
+    private val queue: ImportQueueRepository,
+    private val addTransaction: AddTransaction,
+) {
+    suspend operator fun invoke(id: String): String? {
+        val item = queue.get(id)?.takeIf { it.status == ImportStatus.PENDING } ?: return null
+        val categoryId = item.suggestedCategoryId?.takeIf { item.confidence >= ApproveConfidentImports.CONFIDENT_THRESHOLD } ?: return null
+        val result = addTransaction(
+            amount = item.amount,
+            categoryId = categoryId,
+            occurredAt = item.occurredAt,
+            note = item.merchant,
+            source = TransactionSource.SHARE,
+        ) as? AddTransactionResult.Success ?: return null
+        queue.setStatus(id, ImportStatus.AUTO_SAVED, result.transaction.id)
+        return result.transaction.id
+    }
+}
