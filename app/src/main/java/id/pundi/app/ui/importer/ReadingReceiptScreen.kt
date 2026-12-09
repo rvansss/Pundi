@@ -33,7 +33,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import id.pundi.app.R
 import id.pundi.app.ui.theme.PundiTheme
 
-/** D2-04. [onSelesai] dan [onTidakTerbaca] placeholder: D2-05 dan D2-22 menggantikannya. */
+/** D2-04. Hasil baca menuju D2-05 (Konfirmasi), simpan otomatis ke D2-06, atau D2-22 bila tidak terbaca. */
 @Composable
 fun ReadingReceiptScreen(
     onClose: () -> Unit,

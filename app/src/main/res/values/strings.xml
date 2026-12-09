@@ -270,4 +270,14 @@
     <string name="impor_aturan_panah">→ %1$s</string>
     <string name="impor_aturan_kosong">Belum ada aturan. Aturan muncul saat kamu memilih Ingat di Konfirmasi.</string>
     <string name="impor_privasi">Pundi tidak pernah meminta PIN, password, atau nomor rekening.</string>
+    <string name="membaca_header">Membaca Bukti</string>
+    <string name="tidakterbaca_judul">Bukti belum bisa dibaca</string>
+    <string name="tidakterbaca_isi">Nominal atau merchant tidak ditemukan. Kamu tetap bisa mencatatnya manual.</string>
+    <string name="tidakterbaca_gagal">Gambar yang kamu pilih juga belum bisa dibaca.</string>
+    <string name="tidakterbaca_tip1">Pastikan gambar tidak buram atau terpotong</string>
+    <string name="tidakterbaca_tip2">Bagikan bukti asli dari aplikasi, bukan foto layar dari kamera</string>
+    <string name="tidakterbaca_tip3">Format aplikasi ini belum dikenali dan akan didukung bertahap</string>
+    <string name="tidakterbaca_isi_manual">Isi manual</string>
+    <string name="tidakterbaca_pilih_lain">Pilih gambar lain</string>
+    <string name="tidakterbaca_gambar_dihapus">Gambar sudah dihapus dari Pundi.</string>
 </resources>

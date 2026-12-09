@@ -19,6 +19,7 @@ object PundiRoute {
     const val MEMBACA_BUKTI = "impor/membaca"
     const val KONFIRMASI_IMPOR = "impor/konfirmasi"
     const val KOTAK_MASUK = "impor/kotak-masuk"
+    const val TIDAK_TERBACA = "impor/tidak-terbaca"
     const val IMPOR_OTOMATIS = "impor/pengaturan"
     const val BERHASIL_IMPOR = "impor/berhasil/{id}"
 

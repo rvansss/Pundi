@@ -46,6 +46,7 @@ import id.pundi.app.ui.home.HomeScreen
 import id.pundi.app.ui.importer.ConfirmReceiptScreen
 import id.pundi.app.ui.importer.ImportSettingsScreen
 import id.pundi.app.ui.importer.InboxScreen
+import id.pundi.app.ui.importer.UnreadableReceiptScreen
 import id.pundi.app.ui.importer.ReadingReceiptScreen
 import id.pundi.app.ui.importer.SavedReceiptScreen
 import id.pundi.app.ui.importer.SavedReceiptViewModel
@@ -139,7 +140,6 @@ fun PundiApp(navController: NavHostController = rememberNavController()) {
                 )
             }
             composable(PundiRoute.MEMBACA_BUKTI) {
-                // Placeholder: D2-22 (tidak terbaca) mengganti callback onTidakTerbaca.
                 ReadingReceiptScreen(
                     onClose = { navController.popBackStack() },
                     onSelesai = {
@@ -152,7 +152,16 @@ fun PundiApp(navController: NavHostController = rememberNavController()) {
                             popUpTo(PundiRoute.MEMBACA_BUKTI) { inclusive = true }
                         }
                     },
-                    onTidakTerbaca = { navController.popBackStack() },
+                    onTidakTerbaca = {
+                        navController.navigate(PundiRoute.TIDAK_TERBACA) { popUpTo(PundiRoute.MEMBACA_BUKTI) { inclusive = true } }
+                    },
+                )
+            }
+            composable(PundiRoute.TIDAK_TERBACA) {
+                UnreadableReceiptScreen(
+                    onClose = { navController.popBackStack() },
+                    onIsiManual = { navController.navigate(PundiRoute.CATAT) { popUpTo(PundiRoute.TIDAK_TERBACA) { inclusive = true } } },
+                    onGambarBaru = { navController.navigate(PundiRoute.MEMBACA_BUKTI) { popUpTo(PundiRoute.TIDAK_TERBACA) { inclusive = true } } },
                 )
             }
             composable(PundiRoute.KONFIRMASI_IMPOR) {
