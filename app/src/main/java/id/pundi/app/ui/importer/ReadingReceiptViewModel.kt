@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import id.pundi.app.domain.model.ImportSource
 import id.pundi.app.domain.repository.ImportQueueRepository
+import id.pundi.app.domain.usecase.SuggestCategory
 import id.pundi.app.importer.LabeledReceiptParser
 import id.pundi.app.importer.ParsedReceipt
 import id.pundi.app.importer.PendingReceipt
@@ -33,6 +34,7 @@ class ReadingReceiptViewModel @Inject constructor(
     private val pendingShare: PendingShare,
     private val pendingReceipt: PendingReceipt,
     private val queue: ImportQueueRepository,
+    private val suggestCategory: SuggestCategory,
     private val clock: Clock,
 ) : ViewModel() {
     private val _state = MutableStateFlow<ReadingReceiptState>(ReadingReceiptState.Membaca)
@@ -41,8 +43,9 @@ class ReadingReceiptViewModel @Inject constructor(
     /** Setiap bukti terbaca masuk antrean PENDING; Konfirmasi D2-05 mengubah statusnya. */
     private suspend fun enqueue(receipt: ParsedReceipt) {
         val millis = receipt.occurredAt!!.atZone(clock.zone).toInstant().toEpochMilli()
-        val id = queue.enqueue(receipt.amount, receipt.merchant, millis, ImportSource.UNKNOWN, null, receipt.confidence)
-        pendingReceipt.offer(receipt, id)
+        val suggestion = runCatching { suggestCategory(receipt.merchant) }.getOrNull()
+        val id = queue.enqueue(receipt.amount, receipt.merchant, millis, ImportSource.UNKNOWN, suggestion, receipt.confidence)
+        pendingReceipt.offer(receipt, id, suggestion)
     }
 
     init {

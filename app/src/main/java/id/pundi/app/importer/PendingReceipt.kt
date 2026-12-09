@@ -17,13 +17,20 @@ class PendingReceipt @Inject constructor() {
     var queueId: String? = null
         private set
 
-    fun offer(receipt: ParsedReceipt, queueId: String) {
+    /** Saran kategori dari aturan merchant (T-067a); dipilih lebih dulu di Konfirmasi. */
+    @Volatile
+    var suggestedCategoryId: String? = null
+        private set
+
+    fun offer(receipt: ParsedReceipt, queueId: String, suggestedCategoryId: String? = null) {
         this.receipt = receipt
         this.queueId = queueId
+        this.suggestedCategoryId = suggestedCategoryId
     }
 
     fun clear() {
         receipt = null
         queueId = null
+        suggestedCategoryId = null
     }
 }

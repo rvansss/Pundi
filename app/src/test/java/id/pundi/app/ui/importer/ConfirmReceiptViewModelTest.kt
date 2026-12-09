@@ -66,6 +66,14 @@ class ConfirmReceiptViewModelTest {
     }
 
     @Test
+    fun saranAturanMerchant_dipilihLebihDulu() = runTest {
+        pending.offer(ParsedReceipt(45_000, "Ojek online", null, 70), queue.enqueue(45_000, "Ojek online", 1, ImportSource.UNKNOWN, "c2", 70), "c2")
+        val vm = viewModel()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+        assertEquals(transport, vm.uiState.value.selectedCategory)
+    }
+
+    @Test
     fun simpan_menyimpanTransaksiDanMengosongkanPending() = runTest {
         val at = LocalDateTime.of(2026, 11, 19, 12, 41)
         offer(ParsedReceipt(45_000, "Warung Bu Sri", at, 92))

@@ -53,7 +53,7 @@ class ConfirmReceiptViewModel @Inject constructor(
     private val clock: Clock,
 ) : ViewModel() {
     private val receipt = pending.receipt
-    private val edits = MutableStateFlow(Edits(note = receipt?.merchant.orEmpty()))
+    private val edits = MutableStateFlow(Edits(note = receipt?.merchant.orEmpty(), categoryId = pending.suggestedCategoryId))
     private val _events = Channel<ConfirmReceiptEvent>(Channel.BUFFERED)
     val events: Flow<ConfirmReceiptEvent> = _events.receiveAsFlow()
 
