@@ -164,7 +164,12 @@ fun PundiApp(navController: NavHostController = rememberNavController()) {
                 PundiRoute.BERHASIL_IMPOR,
                 arguments = listOf(navArgument(SavedReceiptViewModel.ID_ARG) { type = NavType.StringType }),
             ) {
-                SavedReceiptScreen(onBeranda = { navController.navigateToTab(PundiTab.Beranda) })
+                SavedReceiptScreen(
+                    onBeranda = { navController.navigateToTab(PundiTab.Beranda) },
+                    onKotakMasuk = {
+                        navController.navigate(PundiRoute.KOTAK_MASUK) { popUpTo(PundiRoute.BERHASIL_IMPOR) { inclusive = true } }
+                    },
+                )
             }
             composable(PundiRoute.KOTAK_MASUK) {
                 InboxScreen(onBack = { navController.popBackStack() })

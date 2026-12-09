@@ -5,6 +5,8 @@ import id.pundi.app.domain.model.BudgetLine
 import id.pundi.app.domain.model.BudgetStatus
 import id.pundi.app.domain.model.Category
 import id.pundi.app.domain.model.HistoryItem
+import id.pundi.app.domain.model.ImportSource
+import id.pundi.app.domain.model.ImportStatus
 import id.pundi.app.domain.model.Transaction
 import id.pundi.app.domain.model.TransactionType
 import id.pundi.app.domain.repository.HistoryRepository
@@ -12,6 +14,7 @@ import id.pundi.app.domain.repository.PeriodSettingsRepository
 import id.pundi.app.domain.usecase.ObserveBudgetOverview
 import id.pundi.app.testing.FakeBudgetRepository
 import id.pundi.app.testing.FakeCategoryRepository
+import id.pundi.app.testing.FakeImportQueueRepository
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
@@ -46,12 +49,15 @@ class SavedReceiptViewModelTest {
         Transaction("t1", 25_000, TransactionType.EXPENSE, category.id, "Warung Contoh", 1, 1, 1), category,
     )
 
+    private val queue = FakeImportQueueRepository()
+
     private fun viewModel(current: HistoryItem?) = SavedReceiptViewModel(
         object : HistoryRepository {
             override fun observeItems(): Flow<List<HistoryItem>> = flowOf(emptyList())
             override fun observeItem(id: String): Flow<HistoryItem?> = flowOf(current)
         },
         ObserveBudgetOverview(budgets, FakeCategoryRepository(listOf(makan, transport)), settings, clock),
+        queue,
         SavedStateHandle(mapOf(SavedReceiptViewModel.ID_ARG to "t1")),
     )
 
@@ -90,6 +96,16 @@ class SavedReceiptViewModelTest {
         assertNull(vm.uiState.value.budget)
     }
 
+    @Test
+    fun buktiLainMenunggu_dihitungDariAntrean() = runTest {
+        val vm = viewModel(item(makan))
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+        assertEquals(0, vm.uiState.value.pendingCount)
+        queue.enqueue(25_000, "A", 1, ImportSource.UNKNOWN, null, 70)
+        queue.enqueue(30_000, "B", 1, ImportSource.UNKNOWN, null, 70, status = ImportStatus.CONFIRMED)
+        assertEquals(1, vm.uiState.value.pendingCount)
+    }
+
     @Test(expected = IllegalStateException::class)
     fun tanpaArgumenId_gagalJelas() {
         SavedReceiptViewModel(
@@ -98,6 +114,7 @@ class SavedReceiptViewModelTest {
                 override fun observeItem(id: String): Flow<HistoryItem?> = flowOf(null)
             },
             ObserveBudgetOverview(budgets, FakeCategoryRepository(emptyList()), settings, clock),
+            queue,
             SavedStateHandle(),
         )
     }

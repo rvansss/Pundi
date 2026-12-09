@@ -222,6 +222,7 @@
     <string name="berhasil_ringkasan">%1$s · %2$s</string>
     <string name="berhasil_sisa_anggaran">Sisa anggaran %1$s</string>
     <string name="berhasil_kembali_beranda">Kembali ke Beranda</string>
+    <string name="berhasil_tinjau_lain">Tinjau %1$d transaksi lain</string>
     <string name="inbox_judul">Perlu Dikonfirmasi</string>
     <string name="inbox_kembali">Kembali</string>
     <string name="inbox_dari_share">Dari share aplikasi lain</string>

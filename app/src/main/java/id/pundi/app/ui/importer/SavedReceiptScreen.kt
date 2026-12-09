@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -50,13 +51,13 @@ import id.pundi.app.util.formatRupiah
 
 /** D2-06 Berhasil Dicatat (Figma 7:1004). Tanpa tombol "Tinjau N transaksi lain" (Kotak Masuk, T-066). */
 @Composable
-fun SavedReceiptScreen(onBeranda: () -> Unit, viewModel: SavedReceiptViewModel = hiltViewModel()) {
+fun SavedReceiptScreen(onBeranda: () -> Unit, onKotakMasuk: () -> Unit, viewModel: SavedReceiptViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    SavedReceiptContent(state, onBeranda)
+    SavedReceiptContent(state, onBeranda, onKotakMasuk)
 }
 
 @Composable
-fun SavedReceiptContent(state: SavedReceiptUiState, onBeranda: () -> Unit) {
+fun SavedReceiptContent(state: SavedReceiptUiState, onBeranda: () -> Unit, onKotakMasuk: () -> Unit) {
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
             modifier = Modifier.statusBarsPadding().navigationBarsPadding()
@@ -93,6 +94,11 @@ fun SavedReceiptContent(state: SavedReceiptUiState, onBeranda: () -> Unit) {
             Spacer(Modifier.weight(1f))
             Button(onClick = onBeranda, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
                 Text(stringResource(R.string.berhasil_kembali_beranda), style = MaterialTheme.typography.labelLarge)
+            }
+            if (state.pendingCount > 0) {
+                FilledTonalButton(onClick = onKotakMasuk, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+                    Text(stringResource(R.string.berhasil_tinjau_lain, state.pendingCount), style = MaterialTheme.typography.labelLarge)
+                }
             }
         }
     }
@@ -141,6 +147,7 @@ private fun SavedReceiptPreview() {
     val state = SavedReceiptUiState(
         HistoryItem(Transaction("t1", 45_000, TransactionType.EXPENSE, "c1", "Warung Bu Sri", 0, 0, 0), category),
         BudgetLine(category, limit = 900_000, spent = 585_000, percent = 65, status = BudgetStatus.AMAN),
+        pendingCount = 2,
     )
-    PundiTheme { SavedReceiptContent(state, onBeranda = {}) }
+    PundiTheme { SavedReceiptContent(state, onBeranda = {}, onKotakMasuk = {}) }
 }
