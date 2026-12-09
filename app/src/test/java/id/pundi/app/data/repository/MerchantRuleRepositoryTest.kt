@@ -1,6 +1,7 @@
 package id.pundi.app.data.repository
 
 import id.pundi.app.data.local.MerchantRuleDao
+import id.pundi.app.data.local.MerchantRuleEntity
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
@@ -13,6 +14,7 @@ class FakeMerchantRuleDao : MerchantRuleDao {
     val rules = mutableMapOf<String, String>()
     override suspend fun categoryIdFor(key: String) = rules[key]
     override suspend fun upsert(key: String, categoryId: String, now: Long) { rules[key] = categoryId }
+    override fun observeAll() = kotlinx.coroutines.flow.flow { emit(rules.map { (k, c) -> MerchantRuleEntity(k, c, 0, 0) }) }
 }
 
 class MerchantRuleRepositoryTest {
