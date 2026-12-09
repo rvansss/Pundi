@@ -3,6 +3,7 @@ package id.pundi.app.ui.importer
 import id.pundi.app.data.repository.FakeMerchantRuleDao
 import id.pundi.app.data.repository.MerchantRuleRepositoryImpl
 import id.pundi.app.domain.model.Category
+import id.pundi.app.importer.ShareReceiverSwitch
 import id.pundi.app.testing.FakeCategoryRepository
 import id.pundi.app.testing.FakeImportSettingsRepository
 import java.time.Clock
@@ -29,12 +30,16 @@ class ImportSettingsViewModelTest {
     private val dao = FakeMerchantRuleDao()
     private val rules = MerchantRuleRepositoryImpl(dao, Clock.fixed(Instant.ofEpochMilli(1), ZoneOffset.UTC))
     private val settings = FakeImportSettingsRepository()
+    private val shareSwitch = object : ShareReceiverSwitch {
+        val calls = mutableListOf<Boolean>()
+        override fun setEnabled(enabled: Boolean) { calls += enabled }
+    }
 
     @Before fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
 
     @After fun tearDown() = Dispatchers.resetMain()
 
-    private fun TestScope.viewModel() = ImportSettingsViewModel(settings, rules, categories).also { vm ->
+    private fun TestScope.viewModel() = ImportSettingsViewModel(settings, rules, categories, shareSwitch).also { vm ->
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
     }
 
@@ -56,5 +61,14 @@ class ImportSettingsViewModelTest {
         vm.onDeleteImage(false)
         val s = vm.uiState.value.settings
         assertEquals(listOf(true, false, false, false), listOf(s.autoSave, s.rememberMerchant, s.acceptShare, s.deleteImage))
+    }
+
+    @Test
+    fun terimaShare_mengaktifkanDanMenonaktifkanPenerima() = runTest {
+        val vm = viewModel()
+        vm.onAcceptShare(false)
+        vm.onAcceptShare(true)
+        assertEquals(listOf(false, true), shareSwitch.calls)
+        assertEquals(true, vm.uiState.value.settings.acceptShare)
     }
 }

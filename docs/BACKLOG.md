@@ -81,7 +81,7 @@ Tanda `[!]` = diblokir, lihat catatan di bawah tugas. Rujukan layar: D2-xx di Fi
 - [x] T-068a Simpan otomatis: bukti ≥ 90% dengan saran kategori dan pengaturan aktif → transaksi + item AUTO_SAVED (lewat ImportSettings); toggle Ingat di Konfirmasi memakai bawaan rememberMerchant
 - [x] T-068b ViewModel Pengaturan Impor Otomatis D2-09 + MerchantRuleRepository.observeAll + tes
 - [x] T-068e Layar Pengaturan Impor Otomatis D2-09 (UI Figma 7:1303: kartu pengantar, 4 toggle, daftar Aturan Merchant, route IMPOR_OTOMATIS; pintu masuk lewat T-083)
-- [ ] T-068c Toggle "Terima bukti dari share" mengaktifkan/menonaktifkan ShareReceiverActivity (PackageManager)
+- [x] T-068c Toggle "Terima bukti dari share" mengaktifkan/menonaktifkan ShareReceiverActivity (PackageManager)
 - [ ] T-068d Kartu "Tersimpan otomatis · Urungkan" di Kotak Masuk D2-07 (item AUTO_SAVED + UndoAutoSavedImport)
 - [ ] T-069 Layar Bukti Tidak Terbaca D2-22 → isi manual
 - [ ] T-070 [!] Format bank/e-wallet tambahan, satu format per commit. Menunggu daftar format dan sampel sintetis dari pemilik produk.

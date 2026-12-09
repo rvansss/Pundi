@@ -7,6 +7,7 @@ import id.pundi.app.domain.repository.CategoryRepository
 import id.pundi.app.domain.repository.ImportSettings
 import id.pundi.app.domain.repository.ImportSettingsRepository
 import id.pundi.app.domain.repository.MerchantRuleRepository
+import id.pundi.app.importer.ShareReceiverSwitch
 import java.util.Locale
 import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
@@ -29,6 +30,7 @@ class ImportSettingsViewModel @Inject constructor(
     private val settings: ImportSettingsRepository,
     rules: MerchantRuleRepository,
     categories: CategoryRepository,
+    private val shareSwitch: ShareReceiverSwitch,
 ) : ViewModel() {
     val uiState: StateFlow<ImportSettingsUiState> =
         combine(settings.settings, rules.observeAll(), categories.observeActive()) { s, all, active ->
@@ -39,7 +41,10 @@ class ImportSettingsViewModel @Inject constructor(
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ImportSettingsUiState())
 
-    fun onAcceptShare(value: Boolean) = viewModelScope.launch { settings.setAcceptShare(value) }
+    fun onAcceptShare(value: Boolean) = viewModelScope.launch {
+        settings.setAcceptShare(value)
+        shareSwitch.setEnabled(value)
+    }
 
     fun onAutoSave(value: Boolean) = viewModelScope.launch { settings.setAutoSave(value) }
 
