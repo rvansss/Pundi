@@ -30,4 +30,23 @@ class LabeledReceiptParserTest {
         assertNull(LabeledReceiptParser.parse("Total: Rp 0"))
         assertNull(LabeledReceiptParser.parse("Total: abc"))
     }
+
+    @Test fun merchantDipotongDanDirapikan() {
+        assertEquals("Warung Bu Sri", sanitizeMerchant("  Warung\tBu   Sri\u0007 "))
+        assertEquals(MAX_MERCHANT_LENGTH, sanitizeMerchant("A".repeat(500))?.length)
+    }
+
+    @Test fun merchantBerpolaNomorPanjangDitolak() {
+        assertNull(sanitizeMerchant("Transfer 1234567890"))
+        assertNull(sanitizeMerchant("REF 1234 5678 9012"))
+        assertEquals("Toko 24 Jam 7", sanitizeMerchant("Toko 24 Jam 7"))
+        assertNull(sanitizeMerchant("   "))
+        assertNull(sanitizeMerchant(null))
+    }
+
+    @Test fun merchantTidakAmanDiabaikanParser_keyakinanTurun() {
+        val r = LabeledReceiptParser.parse("Merchant: 1234567890123\nTotal: Rp 25.000")!!
+        assertNull(r.merchant)
+        assertEquals(50, r.confidence)
+    }
 }
