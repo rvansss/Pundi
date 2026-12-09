@@ -3,6 +3,7 @@ package id.pundi.app.importer
 import android.content.Intent
 import android.os.Bundle
 import android.net.Uri
+import androidx.core.content.IntentCompat
 import androidx.activity.ComponentActivity
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
@@ -31,7 +32,7 @@ class ShareReceiverActivity : ComponentActivity() {
             openPundi()
             return
         }
-        val uri = runCatching { intent?.getParcelableExtra<Uri>(Intent.EXTRA_STREAM) }.getOrNull()
+        val uri = runCatching { IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java) }.getOrNull()
         if (uri == null || !isSharedImage(intent?.action, intent?.type, hasUri = true)) {
             openPundi()
             return
