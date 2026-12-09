@@ -5,9 +5,8 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import id.pundi.app.domain.model.Category
 import id.pundi.app.domain.repository.CategoryRepository
-import id.pundi.app.domain.model.TransactionSource
-import id.pundi.app.domain.usecase.AddTransaction
-import id.pundi.app.domain.usecase.AddTransactionResult
+import id.pundi.app.domain.usecase.ApproveImport
+import id.pundi.app.domain.usecase.DismissImport
 import id.pundi.app.importer.PendingReceipt
 import java.time.Clock
 import java.time.LocalDateTime
@@ -48,7 +47,8 @@ sealed interface ConfirmReceiptEvent {
 @HiltViewModel
 class ConfirmReceiptViewModel @Inject constructor(
     categoryRepository: CategoryRepository,
-    private val addTransaction: AddTransaction,
+    private val approveImport: ApproveImport,
+    private val dismissImport: DismissImport,
     private val pending: PendingReceipt,
     private val clock: Clock,
 ) : ViewModel() {
@@ -74,7 +74,7 @@ class ConfirmReceiptViewModel @Inject constructor(
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ConfirmReceiptUiState())
 
     init {
-        if (receipt == null) _events.trySend(ConfirmReceiptEvent.Closed)
+        if (receipt == null || pending.queueId == null) _events.trySend(ConfirmReceiptEvent.Closed)
     }
 
     fun onNoteChange(note: String) = edits.let { it.value = it.value.copy(note = note) }
@@ -82,8 +82,13 @@ class ConfirmReceiptViewModel @Inject constructor(
     fun onCategorySelected(id: String) = edits.let { it.value = it.value.copy(categoryId = id) }
 
     fun onIgnore() {
+        val queueId = pending.queueId
         pending.clear()
-        _events.trySend(ConfirmReceiptEvent.Closed)
+        viewModelScope.launch {
+            // Gagal menandai DISMISSED tidak menghalangi menutup layar; item tetap terlihat di Kotak Masuk.
+            queueId?.let { runCatching { dismissImport(it) } }
+            _events.send(ConfirmReceiptEvent.Closed)
+        }
     }
 
     fun onSave() {
@@ -93,10 +98,13 @@ class ConfirmReceiptViewModel @Inject constructor(
         edits.value = edits.value.copy(saving = true)
         viewModelScope.launch {
             val event = try {
-                val millis = state.occurredAt.atZone(clock.zone).toInstant().toEpochMilli()
-                when (val result = addTransaction(state.amount, category.id, millis, state.note, source = TransactionSource.SHARE)) {
-                    is AddTransactionResult.Success -> ConfirmReceiptEvent.Saved(result.transaction.id).also { pending.clear() }
-                    else -> ConfirmReceiptEvent.Failed
+                val queueId = pending.queueId
+                val transactionId = queueId?.let { approveImport(it, category.id, state.note) }
+                if (transactionId == null) {
+                    ConfirmReceiptEvent.Failed
+                } else {
+                    pending.clear()
+                    ConfirmReceiptEvent.Saved(transactionId)
                 }
             } catch (e: CancellationException) {
                 throw e

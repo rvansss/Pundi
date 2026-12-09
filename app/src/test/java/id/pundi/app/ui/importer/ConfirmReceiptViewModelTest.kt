@@ -1,11 +1,16 @@
 package id.pundi.app.ui.importer
 
 import id.pundi.app.domain.model.Category
+import id.pundi.app.domain.model.ImportSource
+import id.pundi.app.domain.model.ImportStatus
 import id.pundi.app.domain.model.TransactionSource
 import id.pundi.app.domain.usecase.AddTransaction
+import id.pundi.app.domain.usecase.ApproveImport
+import id.pundi.app.domain.usecase.DismissImport
 import id.pundi.app.importer.ParsedReceipt
 import id.pundi.app.importer.PendingReceipt
 import id.pundi.app.testing.FakeCategoryRepository
+import id.pundi.app.testing.FakeImportQueueRepository
 import id.pundi.app.testing.FakeTransactionRepository
 import java.time.Clock
 import java.time.Instant
@@ -32,17 +37,26 @@ class ConfirmReceiptViewModelTest {
     private val clock = Clock.fixed(Instant.parse("2026-11-19T05:00:00Z"), ZoneOffset.UTC)
     private val txRepo = FakeTransactionRepository()
     private val pending = PendingReceipt()
+    private val queue = FakeImportQueueRepository()
+
+    /** Meniru Membaca Bukti: bukti masuk antrean PENDING lalu dititipkan ke [pending]. */
+    private suspend fun offer(r: ParsedReceipt) {
+        val millis = (r.occurredAt ?: LocalDateTime.now(clock)).atZone(clock.zone).toInstant().toEpochMilli()
+        pending.offer(r, queue.enqueue(r.amount, r.merchant, millis, ImportSource.UNKNOWN, null, r.confidence))
+    }
 
     @Before fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
 
     @After fun tearDown() = Dispatchers.resetMain()
 
     private fun viewModel() =
-        ConfirmReceiptViewModel(FakeCategoryRepository(listOf(makan, transport)), AddTransaction(txRepo, clock), pending, clock)
+        AddTransaction(txRepo, clock).let { add ->
+            ConfirmReceiptViewModel(FakeCategoryRepository(listOf(makan, transport)), ApproveImport(queue, add), DismissImport(queue), pending, clock)
+        }
 
     @Test
     fun keadaanAwal_catatanMerchantDanKategoriPertama() = runTest {
-        pending.offer(ParsedReceipt(45_000, "Warung Bu Sri", null, 70))
+        offer(ParsedReceipt(45_000, "Warung Bu Sri", null, 70))
         val vm = viewModel()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
         val s = vm.uiState.value
@@ -54,7 +68,7 @@ class ConfirmReceiptViewModelTest {
     @Test
     fun simpan_menyimpanTransaksiDanMengosongkanPending() = runTest {
         val at = LocalDateTime.of(2026, 11, 19, 12, 41)
-        pending.offer(ParsedReceipt(45_000, "Warung Bu Sri", at, 92))
+        offer(ParsedReceipt(45_000, "Warung Bu Sri", at, 92))
         val vm = viewModel()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
         vm.onCategorySelected("c2")
@@ -69,27 +83,31 @@ class ConfirmReceiptViewModelTest {
         assertEquals(TransactionSource.SHARE, tx.source)
         assertEquals(at.toInstant(ZoneOffset.UTC).toEpochMilli(), tx.occurredAt)
         assertNull(pending.receipt)
+        assertEquals(ImportStatus.CONFIRMED, queue.items.value.single().status)
+        assertEquals(tx.id, queue.items.value.single().transactionId)
     }
 
     @Test
     fun simpanGagal_mengirimFailedDanPendingTetap() = runTest {
-        pending.offer(ParsedReceipt(45_000, null, null, 50))
+        offer(ParsedReceipt(45_000, null, null, 50))
         txRepo.failWith = IllegalStateException("x")
         val vm = viewModel()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
         vm.onSave()
         assertEquals(ConfirmReceiptEvent.Failed, vm.events.first())
         assertEquals(45_000L, pending.receipt?.amount)
+        assertEquals(ImportStatus.PENDING, queue.items.value.single().status)
     }
 
     @Test
     fun abaikan_menutupTanpaMenyimpan() = runTest {
-        pending.offer(ParsedReceipt(45_000, "X", null, 80))
+        offer(ParsedReceipt(45_000, "X", null, 80))
         val vm = viewModel()
         vm.onIgnore()
         assertEquals(ConfirmReceiptEvent.Closed, vm.events.first())
         assertEquals(0, txRepo.saved.size)
         assertNull(pending.receipt)
+        assertEquals(ImportStatus.DISMISSED, queue.items.value.single().status)
     }
 
     @Test
