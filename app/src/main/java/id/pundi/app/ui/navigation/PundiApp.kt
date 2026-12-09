@@ -14,6 +14,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -25,6 +26,7 @@ import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -69,6 +71,15 @@ fun PundiApp(navController: NavHostController = rememberNavController()) {
     val deleteFailedMessage = stringResource(R.string.detail_hapus_gagal)
     val budgetSavedMessage = stringResource(R.string.budget_edit_tersimpan)
     val undoViewModel: UndoDeleteViewModel = hiltViewModel()
+
+    // Bagikan → Pundi (ShareReceiverActivity) menitipkan teks ke PendingShare; buka Membaca Bukti bila belum di sana.
+    val shareEntry: ShareEntryViewModel = hiltViewModel()
+    val hasPendingShare by shareEntry.hasPendingShare.collectAsStateWithLifecycle(initialValue = false)
+    LaunchedEffect(hasPendingShare) {
+        if (hasPendingShare && navController.currentDestination?.route != PundiRoute.MEMBACA_BUKTI) {
+            navController.navigate(PundiRoute.MEMBACA_BUKTI) { launchSingleTop = true }
+        }
+    }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
