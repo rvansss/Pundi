@@ -28,5 +28,11 @@ interface ImportQueueRepository {
         transactionId: String? = null,
     ): String
 
+    /**
+     * Mengubah status hanya jika masih [from]; false bila item tidak ada atau sudah diklaim proses lain.
+     * Dipakai untuk mengklaim item sebelum membuat transaksi, supaya dua setujui bersamaan tidak menggandakannya.
+     */
+    suspend fun transition(id: String, from: ImportStatus, to: ImportStatus): Boolean
+
     suspend fun setStatus(id: String, status: ImportStatus, transactionId: String? = null)
 }

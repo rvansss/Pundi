@@ -10,6 +10,7 @@ import id.pundi.app.testing.FakeTransactionRepository
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
+import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -125,5 +126,22 @@ class ImportQueueActionsTest {
         assertNull(autoSave(enqueue(confidence = 89)))
         assertNull(autoSave(enqueue(category = null)))
         assertEquals(0, txRepo.saved.size)
+    }
+
+    @Test fun setujuiBersamaan_hanyaSatuTransaksi() = runBlocking {
+        val id = enqueue()
+        val results = (1..5).map { async { approve(id, "c1", null) } }.map { it.await() }
+        assertEquals(1, results.count { it != null })
+        assertEquals(1, txRepo.saved.size)
+    }
+
+    @Test fun transaksiGagal_itemKembaliKePending() = runBlocking {
+        val id = enqueue(amount = 0)
+        assertNull(approve(id, "c1", null))
+        assertEquals(ImportStatus.PENDING, status(id))
+        txRepo.failWith = IllegalStateException("x")
+        val ok = enqueue()
+        try { approve(ok, "c1", null) } catch (_: IllegalStateException) {}
+        assertEquals(ImportStatus.PENDING, status(ok))
     }
 }

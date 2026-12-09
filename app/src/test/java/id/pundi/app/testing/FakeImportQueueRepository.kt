@@ -27,6 +27,12 @@ class FakeImportQueueRepository : ImportQueueRepository {
         return id
     }
 
+    override suspend fun transition(id: String, from: ImportStatus, to: ImportStatus): Boolean {
+        if (items.value.firstOrNull { it.id == id }?.status != from) return false
+        items.value = items.value.map { if (it.id == id) it.copy(status = to) else it }
+        return true
+    }
+
     override suspend fun setStatus(id: String, status: ImportStatus, transactionId: String?) {
         items.value = items.value.map { if (it.id == id) it.copy(status = status, transactionId = transactionId) else it }
     }

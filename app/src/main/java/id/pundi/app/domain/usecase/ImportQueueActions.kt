@@ -1,28 +1,49 @@
 package id.pundi.app.domain.usecase
 
+import id.pundi.app.domain.model.ImportItem
 import id.pundi.app.domain.model.ImportStatus
 import id.pundi.app.domain.model.TransactionSource
 import id.pundi.app.domain.repository.ImportQueueRepository
 import javax.inject.Inject
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 
 /** Setujui item PENDING → transaksi SHARE + status CONFIRMED. Mengembalikan id transaksi, atau null tanpa efek samping. */
 class ApproveImport @Inject constructor(
     private val queue: ImportQueueRepository,
     private val addTransaction: AddTransaction,
 ) {
-    suspend operator fun invoke(id: String, categoryId: String, note: String?): String? {
-        val item = queue.get(id)?.takeIf { it.status == ImportStatus.PENDING } ?: return null
-        val result = addTransaction(
-            amount = item.amount,
-            categoryId = categoryId,
-            occurredAt = item.occurredAt,
-            note = note,
-            source = TransactionSource.SHARE,
-        ) as? AddTransactionResult.Success ?: return null
-        queue.setStatus(id, ImportStatus.CONFIRMED, result.transaction.id)
-        return result.transaction.id
+    suspend operator fun invoke(id: String, categoryId: String, note: String?): String? =
+        queue.saveClaimed(id, ImportStatus.CONFIRMED) { item ->
+            addTransaction(item.amount, categoryId, item.occurredAt, note, source = TransactionSource.SHARE)
+        }
+}
+
+/**
+ * Mengklaim item PENDING → [target] secara atomik SEBELUM membuat transaksi, jadi dua panggilan bersamaan tidak bisa
+ * menggandakan transaksi. Bila transaksi gagal dibuat (hasil bukan Success atau exception), item dikembalikan ke PENDING.
+ * Mengembalikan id transaksi, atau null tanpa efek tersisa.
+ */
+private suspend fun ImportQueueRepository.saveClaimed(
+    id: String,
+    target: ImportStatus,
+    save: suspend (ImportItem) -> AddTransactionResult,
+): String? {
+    val item = get(id)?.takeIf { it.status == ImportStatus.PENDING } ?: return null
+    if (!transition(id, ImportStatus.PENDING, target)) return null
+    val result = try {
+        save(item)
+    } catch (e: Throwable) {
+        withContext(NonCancellable) { transition(id, target, ImportStatus.PENDING) }
+        throw e
     }
+    if (result !is AddTransactionResult.Success) {
+        transition(id, target, ImportStatus.PENDING)
+        return null
+    }
+    setStatus(id, target, result.transaction.id)
+    return result.transaction.id
 }
 
 /** Abaikan item PENDING → DISMISSED. False bila item tidak ada atau bukan PENDING. */
@@ -80,14 +101,8 @@ class AutoSaveImport @Inject constructor(
     suspend operator fun invoke(id: String): String? {
         val item = queue.get(id)?.takeIf { it.status == ImportStatus.PENDING } ?: return null
         val categoryId = item.suggestedCategoryId?.takeIf { item.confidence >= ApproveConfidentImports.CONFIDENT_THRESHOLD } ?: return null
-        val result = addTransaction(
-            amount = item.amount,
-            categoryId = categoryId,
-            occurredAt = item.occurredAt,
-            note = item.merchant,
-            source = TransactionSource.SHARE,
-        ) as? AddTransactionResult.Success ?: return null
-        queue.setStatus(id, ImportStatus.AUTO_SAVED, result.transaction.id)
-        return result.transaction.id
+        return queue.saveClaimed(id, ImportStatus.AUTO_SAVED) {
+            addTransaction(it.amount, categoryId, it.occurredAt, it.merchant, source = TransactionSource.SHARE)
+        }
     }
 }

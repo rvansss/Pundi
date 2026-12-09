@@ -56,6 +56,9 @@ class ImportQueueRepositoryImpl @Inject constructor(
         return id
     }
 
+    override suspend fun transition(id: String, from: ImportStatus, to: ImportStatus): Boolean =
+        dao.transition(id, from.name, to.name, clock.millis()) == 1
+
     override suspend fun setStatus(id: String, status: ImportStatus, transactionId: String?) =
         dao.setStatus(id, status.name, transactionId, clock.millis())
 }

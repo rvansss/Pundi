@@ -23,6 +23,10 @@ interface ImportQueueDao {
     @Query("SELECT COUNT(*) FROM import_queue WHERE status = 'PENDING'")
     fun observePendingCount(): Flow<Int>
 
+    /** Klaim atomik: hanya berhasil (1 baris) bila status saat ini masih [from]. */
+    @Query("UPDATE import_queue SET status = :to, updated_at = :now WHERE id = :id AND status = :from")
+    suspend fun transition(id: String, from: String, to: String, now: Long): Int
+
     @Query(
         "UPDATE import_queue SET status = :status, transaction_id = :transactionId, " +
             "updated_at = :now WHERE id = :id",
