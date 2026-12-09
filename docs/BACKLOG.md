@@ -71,7 +71,7 @@ Tanda `[!]` = diblokir, lihat catatan di bawah tugas. Rujukan layar: D2-xx di Fi
 - [x] T-066c Use case Setujui/Abaikan/Urungkan/Setujui yang yakin (≥ 90%) + tes
 - [x] T-066e Alur Membaca Bukti → antrean: tiap bukti terbaca jadi PENDING; Konfirmasi D2-05 memakai item antrean (Simpan → CONFIRMED, Abaikan → DISMISSED, tutup → tetap PENDING). Keputusan pemilik produk 2026-12-08
 - [x] T-066d ViewModel Kotak Masuk D2-07 (daftar PENDING, pilih kategori, setujui, abaikan, setujui yang yakin) + tes
-- [ ] T-066f Layar Kotak Masuk D2-07 (UI dari Figma node 7:1057, route KOTAK_MASUK; tanpa kartu "Tersimpan otomatis" sampai T-068)
+- [x] T-066f Layar Kotak Masuk D2-07 (UI dari Figma node 7:1057, route KOTAK_MASUK; tanpa kartu "Tersimpan otomatis" sampai T-068)
 - [ ] T-066g Tombol "Tinjau N transaksi lain" di Berhasil Dicatat D2-06 → Kotak Masuk
 - [ ] T-066a Chip filter Sumber di Riwayat (butuh kolom source dari T-066b)
 - [ ] T-067 Aturan merchant → saran kategori + tes

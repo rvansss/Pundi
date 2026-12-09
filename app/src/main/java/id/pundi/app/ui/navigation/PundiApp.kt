@@ -44,6 +44,7 @@ import id.pundi.app.ui.history.HistoryScreen
 import id.pundi.app.ui.report.ReportScreen
 import id.pundi.app.ui.home.HomeScreen
 import id.pundi.app.ui.importer.ConfirmReceiptScreen
+import id.pundi.app.ui.importer.InboxScreen
 import id.pundi.app.ui.importer.ReadingReceiptScreen
 import id.pundi.app.ui.importer.SavedReceiptScreen
 import id.pundi.app.ui.importer.SavedReceiptViewModel
@@ -164,6 +165,9 @@ fun PundiApp(navController: NavHostController = rememberNavController()) {
                 arguments = listOf(navArgument(SavedReceiptViewModel.ID_ARG) { type = NavType.StringType }),
             ) {
                 SavedReceiptScreen(onBeranda = { navController.navigateToTab(PundiTab.Beranda) })
+            }
+            composable(PundiRoute.KOTAK_MASUK) {
+                InboxScreen(onBack = { navController.popBackStack() })
             }
             composable(PundiRoute.CATAT) {
                 QuickAddScreen(

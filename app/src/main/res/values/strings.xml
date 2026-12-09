@@ -222,4 +222,23 @@
     <string name="berhasil_ringkasan">%1$s · %2$s</string>
     <string name="berhasil_sisa_anggaran">Sisa anggaran %1$s</string>
     <string name="berhasil_kembali_beranda">Kembali ke Beranda</string>
+    <string name="inbox_judul">Perlu Dikonfirmasi</string>
+    <string name="inbox_kembali">Kembali</string>
+    <string name="inbox_dari_share">Dari share aplikasi lain</string>
+    <string name="inbox_menunggu">%1$d menunggu</string>
+    <string name="inbox_sumber_ewallet">E-Wallet</string>
+    <string name="inbox_sumber_mbanking">m-Banking</string>
+    <string name="inbox_sumber_lain">Bukti</string>
+    <string name="inbox_label">%1$s · %2$s</string>
+    <string name="inbox_waktu_baru">Baru saja</string>
+    <string name="inbox_waktu_menit">%1$d menit lalu</string>
+    <string name="inbox_waktu_jam">%1$d jam lalu</string>
+    <string name="inbox_kategori_yakin">%1$s · yakin %2$d%%</string>
+    <string name="inbox_kategori_belum">Kategori belum yakin</string>
+    <string name="inbox_pilih">+ Pilih</string>
+    <string name="inbox_tanpa_nama">Transaksi tanpa nama</string>
+    <string name="inbox_abaikan_cd">Abaikan %1$s</string>
+    <string name="inbox_setujui_cd">Setujui %1$s</string>
+    <string name="inbox_setujui_yakin">Setujui saran yang yakin (%1$d)</string>
+    <string name="inbox_kosong">Tidak ada bukti yang menunggu konfirmasi.</string>
 </resources>
