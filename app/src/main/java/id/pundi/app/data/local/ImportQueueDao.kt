@@ -13,6 +13,10 @@ interface ImportQueueDao {
     @Query("SELECT * FROM import_queue WHERE status = 'PENDING' ORDER BY created_at DESC")
     fun observePending(): Flow<List<ImportQueueEntity>>
 
+    /** Item simpan-otomatis sejak [since] (ms), terbaru dulu. */
+    @Query("SELECT * FROM import_queue WHERE status = 'AUTO_SAVED' AND updated_at >= :since ORDER BY updated_at DESC")
+    fun observeAutoSaved(since: Long): Flow<List<ImportQueueEntity>>
+
     @Query("SELECT * FROM import_queue WHERE id = :id")
     suspend fun get(id: String): ImportQueueEntity?
 

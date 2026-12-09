@@ -21,6 +21,8 @@ private class FakeImportQueueDao : ImportQueueDao {
     override fun observePending() =
         rows.map { r -> r.filter { it.status == "PENDING" }.sortedByDescending { it.createdAt } }
     override suspend fun get(id: String) = rows.value.firstOrNull { it.id == id }
+    override fun observeAutoSaved(since: Long) =
+        rows.map { r -> r.filter { it.status == "AUTO_SAVED" && it.updatedAt >= since }.sortedByDescending { it.updatedAt } }
     override fun observePendingCount() = rows.map { r -> r.count { it.status == "PENDING" } }
     override suspend fun setStatus(id: String, status: String, transactionId: String?, now: Long) {
         rows.value = rows.value.map {

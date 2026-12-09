@@ -11,6 +11,9 @@ interface ImportQueueRepository {
 
     fun observePendingCount(): Flow<Int>
 
+    /** Item AUTO_SAVED yang diubah sejak [since] (ms), terbaru dulu; untuk kartu "Tersimpan otomatis · Urungkan". */
+    fun observeAutoSaved(since: Long): Flow<List<ImportItem>>
+
     suspend fun get(id: String): ImportItem?
 
     /** Menambah item PENDING (atau [status] lain, mis. AUTO_SAVED + [transactionId]); mengembalikan id. */

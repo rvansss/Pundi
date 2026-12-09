@@ -30,6 +30,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -64,13 +65,13 @@ private const val HOUR = 60 * MINUTE
 private val dateFormat = DateTimeFormatter.ofPattern("d MMM, HH.mm", Locale("id", "ID"))
 private const val CHIP_SUGGESTIONS = 2
 
-/** D2-07 (Figma 7:1057). Tanpa kartu "Tersimpan otomatis · Urungkan" sampai Impor Otomatis (T-068). */
+/** D2-07 (Figma 7:1057). */
 @Composable
 fun InboxScreen(onBack: () -> Unit, viewModel: InboxViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     InboxContent(
         state, System.currentTimeMillis(), onBack, viewModel::onCategoryChosen, viewModel::onApprove,
-        viewModel::onDismiss, viewModel::onApproveConfident,
+        viewModel::onDismiss, viewModel::onApproveConfident, viewModel::onUndo,
     )
 }
 
@@ -83,6 +84,7 @@ fun InboxContent(
     onApprove: (String) -> Unit,
     onDismiss: (String) -> Unit,
     onApproveConfident: () -> Unit,
+    onUndo: (String) -> Unit,
 ) {
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(modifier = Modifier.statusBarsPadding().navigationBarsPadding()) {
@@ -112,7 +114,7 @@ fun InboxContent(
                     modifier = Modifier.background(PundiTheme.colors.accentContainer, CircleShape).padding(horizontal = 10.dp, vertical = 2.dp),
                 )
             }
-            if (state.rows.isEmpty()) {
+            if (state.rows.isEmpty() && state.autoSaved.isEmpty()) {
                 Text(
                     stringResource(R.string.inbox_kosong),
                     style = MaterialTheme.typography.bodyMedium,
@@ -124,6 +126,9 @@ fun InboxContent(
                 LazyColumn(Modifier.weight(1f), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp)) {
                     items(state.rows, key = { it.item.id }) { row ->
                         InboxCard(row, state.categories, now, onCategoryChosen, onApprove, onDismiss)
+                    }
+                    items(state.autoSaved, key = { "auto-" + it.item.id }) { row ->
+                        InboxCard(row, state.categories, now, onCategoryChosen, onApprove, onDismiss, autoSaved = true, onUndo = onUndo)
                     }
                 }
             }
@@ -144,12 +149,14 @@ private fun InboxCard(
     onCategoryChosen: (String, String) -> Unit,
     onApprove: (String) -> Unit,
     onDismiss: (String) -> Unit,
+    autoSaved: Boolean = false,
+    onUndo: (String) -> Unit = {},
 ) {
     val item = row.item
     val name = item.merchant ?: stringResource(R.string.inbox_tanpa_nama)
     Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(Modifier.width(16.dp).fillMaxHeight().padding(top = 4.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Box(Modifier.size(12.dp).background(MaterialTheme.colorScheme.primary, CircleShape))
+            Box(Modifier.size(12.dp).background(if (autoSaved) PundiTheme.colors.statusSafe else MaterialTheme.colorScheme.primary, CircleShape))
             Box(Modifier.width(2.dp).weight(1f).background(MaterialTheme.colorScheme.outline))
         }
         Column(Modifier.weight(1f).padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -182,10 +189,21 @@ private fun InboxCard(
                         }
                         Text(item.amount.formatRupiah(), style = MaterialTheme.typography.labelLarge)
                     }
-                    if (row.category == null) CategoryChips(categories, onPick = { onCategoryChosen(item.id, it) })
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End)) {
-                        RoundAction(R.drawable.ic_close, stringResource(R.string.inbox_abaikan_cd, name), filled = false, enabled = true) { onDismiss(item.id) }
-                        RoundAction(R.drawable.ic_check, stringResource(R.string.inbox_setujui_cd, name), filled = true, enabled = row.canApprove) { onApprove(item.id) }
+                    if (!autoSaved && row.category == null) CategoryChips(categories, onPick = { onCategoryChosen(item.id, it) })
+                    if (autoSaved) {
+                        val undoCd = stringResource(R.string.inbox_urungkan_cd, name)
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Icon(painterResource(R.drawable.ic_check), null, Modifier.size(18.dp), tint = PundiTheme.colors.statusSafe)
+                            Text(stringResource(R.string.inbox_tersimpan_otomatis), style = MaterialTheme.typography.bodySmall, color = PundiTheme.colors.statusSafe)
+                            TextButton(onClick = { onUndo(item.id) }, modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = undoCd }) {
+                                Text(stringResource(R.string.inbox_urungkan), style = MaterialTheme.typography.labelMedium)
+                            }
+                        }
+                    } else {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End)) {
+                            RoundAction(R.drawable.ic_close, stringResource(R.string.inbox_abaikan_cd, name), filled = false, enabled = true) { onDismiss(item.id) }
+                            RoundAction(R.drawable.ic_check, stringResource(R.string.inbox_setujui_cd, name), filled = true, enabled = row.canApprove) { onApprove(item.id) }
+                        }
                     }
                 }
             }
@@ -265,7 +283,8 @@ private fun InboxPreview() {
             InboxRow(item("1", "Ojek online", 25_000, ImportSource.EWALLET, 88, "c2", 10 * MINUTE), transport),
             InboxRow(item("2", "Transfer ke Andi", 150_000, ImportSource.MBANKING, 40, null, HOUR), null),
         ),
+        autoSaved = listOf(InboxRow(item("3", "Minimarket", 32_500, ImportSource.EWALLET, 96, "c2", 20 * HOUR), transport)),
         categories = listOf(kos, transport),
     )
-    PundiTheme { InboxContent(state, 1_000_000, {}, { _, _ -> }, {}, {}, {}) }
+    PundiTheme { InboxContent(state, 1_000_000, {}, { _, _ -> }, {}, {}, {}, {}) }
 }

@@ -19,6 +19,9 @@ class ImportQueueRepositoryImpl @Inject constructor(
     override fun observePending(): Flow<List<ImportItem>> =
         dao.observePending().map { rows -> rows.map { it.toDomain() } }
 
+    override fun observeAutoSaved(since: Long): Flow<List<ImportItem>> =
+        dao.observeAutoSaved(since).map { rows -> rows.map { it.toDomain() } }
+
     override fun observePendingCount(): Flow<Int> = dao.observePendingCount()
 
     override suspend fun get(id: String): ImportItem? = dao.get(id)?.toDomain()

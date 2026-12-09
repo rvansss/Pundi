@@ -12,6 +12,7 @@ class FakeImportQueueRepository : ImportQueueRepository {
     val items = MutableStateFlow<List<ImportItem>>(emptyList())
 
     override fun observePending() = items.map { l -> l.filter { it.status == ImportStatus.PENDING } }
+    override fun observeAutoSaved(since: Long) = items.map { l -> l.filter { it.status == ImportStatus.AUTO_SAVED && it.updatedAt >= since } }
     override fun observePendingCount() = observePending().map { it.size }
     override suspend fun get(id: String) = items.value.firstOrNull { it.id == id }
 

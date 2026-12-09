@@ -246,6 +246,9 @@
     <string name="inbox_abaikan_cd">Abaikan %1$s</string>
     <string name="inbox_setujui_cd">Setujui %1$s</string>
     <string name="inbox_setujui_yakin">Setujui saran yang yakin (%1$d)</string>
+    <string name="inbox_tersimpan_otomatis">Tersimpan otomatis</string>
+    <string name="inbox_urungkan">Urungkan</string>
+    <string name="inbox_urungkan_cd">Urungkan simpan otomatis %1$s</string>
     <string name="inbox_kosong">Tidak ada bukti yang menunggu konfirmasi.</string>
     <string name="impor_judul">Impor Otomatis</string>
     <string name="impor_kembali">Kembali</string>

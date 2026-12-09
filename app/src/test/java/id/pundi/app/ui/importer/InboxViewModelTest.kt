@@ -8,7 +8,9 @@ import id.pundi.app.domain.model.ImportStatus
 import id.pundi.app.domain.usecase.AddTransaction
 import id.pundi.app.domain.usecase.ApproveConfidentImports
 import id.pundi.app.domain.usecase.ApproveImport
+import id.pundi.app.domain.usecase.DeleteTransaction
 import id.pundi.app.domain.usecase.DismissImport
+import id.pundi.app.domain.usecase.UndoAutoSavedImport
 import id.pundi.app.testing.FakeCategoryRepository
 import id.pundi.app.testing.FakeImportQueueRepository
 import id.pundi.app.testing.FakeTransactionRepository
@@ -48,7 +50,7 @@ class InboxViewModelTest {
         val approve = ApproveImport(queue, AddTransaction(txRepo, clock))
         val vm = InboxViewModel(
             queue, FakeCategoryRepository(listOf(makan, transport)), approve, DismissImport(queue),
-            ApproveConfidentImports(queue, approve), rules,
+            ApproveConfidentImports(queue, approve), rules, UndoAutoSavedImport(queue, DeleteTransaction(txRepo, clock)), clock,
         )
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
         return vm
@@ -112,5 +114,31 @@ class InboxViewModelTest {
         vm.onApprove(suggested)
         assertEquals("c1", rules.categoryFor("Warung"))
         assertNull(rules.categoryFor("Ojek"))
+    }
+
+    private suspend fun addAutoSaved(updatedAt: Long): String {
+        val id = queue.enqueue(32_500, "Minimarket", 1L, ImportSource.EWALLET, "c2", 96, ImportStatus.AUTO_SAVED, "t1")
+        queue.items.value = queue.items.value.map { if (it.id == id) it.copy(updatedAt = updatedAt) else it }
+        return id
+    }
+
+    @Test
+    fun tersimpanOtomatis_tampilHanyaDalamTigaHariTerakhir() = runTest {
+        addAutoSaved(clock.millis() - 1_000)
+        addAutoSaved(clock.millis() - 4 * 24 * 60 * 60 * 1000L)
+        val s = viewModel().uiState.value
+        assertEquals(1, s.autoSaved.size)
+        assertEquals(transport, s.autoSaved.single().category)
+        assertEquals(0, s.pendingCount)
+    }
+
+    @Test
+    fun urungkan_mengembalikanKePendingDanMenghapusTransaksi() = runTest {
+        val id = addAutoSaved(clock.millis())
+        val vm = viewModel()
+        vm.onUndo(id)
+        assertEquals(ImportStatus.PENDING, queue.items.value.single().status)
+        assertEquals(0, vm.uiState.value.autoSaved.size)
+        assertEquals(1, vm.uiState.value.pendingCount)
     }
 }
