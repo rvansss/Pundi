@@ -55,6 +55,10 @@
     <string name="history_cari">Cari transaksi atau catatan</string>
     <string name="history_kategori">Kategori</string>
     <string name="history_semua_kategori">Semua kategori</string>
+    <string name="history_sumber">Sumber</string>
+    <string name="history_semua_sumber">Semua sumber</string>
+    <string name="history_sumber_manual">Dicatat manual</string>
+    <string name="history_sumber_bagikan">Dari Bagikan</string>
     <string name="history_tidak_ada_hasil">Tidak ada transaksi yang cocok</string>
     <string name="history_kosong_judul">Belum ada transaksi di %1$s</string>
     <string name="history_kosong_isi">Catat pengeluaran pertamamu, atau bagikan bukti transaksi dari aplikasi bank/e-wallet.</string>

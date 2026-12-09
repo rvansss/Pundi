@@ -52,6 +52,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import id.pundi.app.R
 import id.pundi.app.domain.model.Category
+import id.pundi.app.domain.model.TransactionSource
 import id.pundi.app.domain.model.DayGroup
 import id.pundi.app.domain.model.HistoryItem
 import id.pundi.app.domain.model.Transaction
@@ -70,7 +71,7 @@ fun HistoryScreen(
     viewModel: HistoryViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    HistoryContent(state, viewModel::onQueryChange, viewModel::onCategorySelected, viewModel::onMonthSelected, onTransactionClick, onAddTransaction)
+    HistoryContent(state, viewModel::onQueryChange, viewModel::onCategorySelected, viewModel::onSourceSelected, viewModel::onMonthSelected, onTransactionClick, onAddTransaction)
 }
 
 /** Layar Riwayat (Figma D2-10): pencarian, filter kategori, ringkasan bulan, daftar per hari. */
@@ -79,6 +80,7 @@ fun HistoryContent(
     state: HistoryUiState,
     onQueryChange: (String) -> Unit,
     onCategorySelected: (String?) -> Unit,
+    onSourceSelected: (TransactionSource?) -> Unit,
     onMonthSelected: (YearMonth) -> Unit,
     onTransactionClick: (String) -> Unit,
     onAddTransaction: () -> Unit,
@@ -106,6 +108,7 @@ fun HistoryContent(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 MonthFilter(state, monthsFull, onMonthSelected)
                 CategoryFilter(state.categoryOptions, state.selectedCategoryId, onCategorySelected)
+                SourceFilter(state.selectedSource, onSourceSelected)
             }
         }
         if (state.showEmptyState) {
@@ -243,6 +246,32 @@ private fun CategoryFilter(options: List<Category>, selectedId: String?, onSelec
 }
 
 @Composable
+private fun SourceFilter(selected: TransactionSource?, onSelected: (TransactionSource?) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        FilterChip(
+            selected = selected != null,
+            onClick = { expanded = true },
+            label = { Text(stringResource(selected.labelRes())) },
+        )
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            listOf(null, TransactionSource.MANUAL, TransactionSource.SHARE).forEach { source ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(if (source == null) R.string.history_semua_sumber else source.labelRes())) },
+                    onClick = { onSelected(source); expanded = false },
+                )
+            }
+        }
+    }
+}
+
+private fun TransactionSource?.labelRes() = when (this) {
+    null -> R.string.history_sumber
+    TransactionSource.MANUAL -> R.string.history_sumber_manual
+    TransactionSource.SHARE -> R.string.history_sumber_bagikan
+}
+
+@Composable
 private fun SummaryCard(summary: MonthSummary, monthsFull: List<String>) {
     Row(
         modifier = Modifier
@@ -333,7 +362,7 @@ private fun HistoryEmptyPreview() {
     PundiTheme {
         HistoryContent(
             HistoryUiState(today, YearMonth.from(today), listOf(YearMonth.from(today)), MonthSummary(today.monthValue, 0, 0)),
-            onQueryChange = {}, onCategorySelected = {}, onMonthSelected = {}, onTransactionClick = {}, onAddTransaction = {},
+            onQueryChange = {}, onCategorySelected = {}, onSourceSelected = {}, onMonthSelected = {}, onTransactionClick = {}, onAddTransaction = {},
         )
     }
 }
@@ -363,6 +392,7 @@ private fun HistoryPreview() {
             ),
             onQueryChange = {},
             onCategorySelected = {},
+            onSourceSelected = {},
             onMonthSelected = {},
             onTransactionClick = {},
             onAddTransaction = {},
