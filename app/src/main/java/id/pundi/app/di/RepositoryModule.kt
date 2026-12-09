@@ -16,6 +16,7 @@ import id.pundi.app.data.repository.CategoryRepositoryImpl
 import id.pundi.app.data.repository.HistoryRepositoryImpl
 import id.pundi.app.data.repository.ImportQueueRepositoryImpl
 import id.pundi.app.data.repository.MerchantRuleRepositoryImpl
+import id.pundi.app.data.repository.ImportSettingsRepositoryImpl
 import id.pundi.app.data.repository.PeriodSettingsRepositoryImpl
 import id.pundi.app.data.repository.TransactionRepositoryImpl
 import id.pundi.app.domain.repository.BudgetRepository
@@ -23,6 +24,7 @@ import id.pundi.app.domain.repository.CategoryRepository
 import id.pundi.app.domain.repository.HistoryRepository
 import id.pundi.app.domain.repository.ImportQueueRepository
 import id.pundi.app.domain.repository.MerchantRuleRepository
+import id.pundi.app.domain.repository.ImportSettingsRepository
 import id.pundi.app.domain.repository.PeriodSettingsRepository
 import id.pundi.app.domain.repository.TransactionRepository
 import java.time.Clock
@@ -38,6 +40,9 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindPeriodSettingsRepository(impl: PeriodSettingsRepositoryImpl): PeriodSettingsRepository
+
+    @Binds
+    abstract fun bindImportSettingsRepository(impl: ImportSettingsRepositoryImpl): ImportSettingsRepository
 
     @Binds
     abstract fun bindBudgetRepository(impl: BudgetRepositoryImpl): BudgetRepository
