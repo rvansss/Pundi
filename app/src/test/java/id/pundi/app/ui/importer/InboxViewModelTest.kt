@@ -1,5 +1,7 @@
 package id.pundi.app.ui.importer
 
+import id.pundi.app.data.repository.FakeMerchantRuleDao
+import id.pundi.app.data.repository.MerchantRuleRepositoryImpl
 import id.pundi.app.domain.model.Category
 import id.pundi.app.domain.model.ImportSource
 import id.pundi.app.domain.model.ImportStatus
@@ -24,6 +26,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -35,6 +38,7 @@ class InboxViewModelTest {
     private val clock = Clock.fixed(Instant.parse("2026-12-09T05:00:00Z"), ZoneOffset.UTC)
     private val queue = FakeImportQueueRepository()
     private val txRepo = FakeTransactionRepository()
+    private val rules = MerchantRuleRepositoryImpl(FakeMerchantRuleDao(), clock)
 
     @Before fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
 
@@ -44,7 +48,7 @@ class InboxViewModelTest {
         val approve = ApproveImport(queue, AddTransaction(txRepo, clock))
         val vm = InboxViewModel(
             queue, FakeCategoryRepository(listOf(makan, transport)), approve, DismissImport(queue),
-            ApproveConfidentImports(queue, approve),
+            ApproveConfidentImports(queue, approve), rules,
         )
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
         return vm
@@ -96,5 +100,17 @@ class InboxViewModelTest {
         vm.onApproveConfident()
         assertEquals(listOf(25_000L), txRepo.saved.map { it.amount })
         assertEquals(2, vm.uiState.value.pendingCount)
+    }
+
+    @Test
+    fun pilihanManual_diingatTapiSaranTidak() = runTest {
+        val manual = add(150_000, 60, null)
+        val suggested = queue.enqueue(25_000, "Ojek", 1L, ImportSource.EWALLET, "c2", 92)
+        val vm = viewModel()
+        vm.onCategoryChosen(manual, "c1")
+        vm.onApprove(manual)
+        vm.onApprove(suggested)
+        assertEquals("c1", rules.categoryFor("Warung"))
+        assertNull(rules.categoryFor("Ojek"))
     }
 }

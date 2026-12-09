@@ -7,6 +7,7 @@ import id.pundi.app.domain.model.Category
 import id.pundi.app.domain.model.ImportItem
 import id.pundi.app.domain.repository.CategoryRepository
 import id.pundi.app.domain.repository.ImportQueueRepository
+import id.pundi.app.domain.repository.MerchantRuleRepository
 import id.pundi.app.domain.usecase.ApproveConfidentImports
 import id.pundi.app.domain.usecase.ApproveConfidentImports.Companion.CONFIDENT_THRESHOLD
 import id.pundi.app.domain.usecase.ApproveImport
@@ -42,6 +43,7 @@ class InboxViewModel @Inject constructor(
     private val approveImport: ApproveImport,
     private val dismissImport: DismissImport,
     private val approveConfidentImports: ApproveConfidentImports,
+    private val merchantRules: MerchantRuleRepository,
 ) : ViewModel() {
     private val chosen = MutableStateFlow<Map<String, String>>(emptyMap())
 
@@ -61,7 +63,13 @@ class InboxViewModel @Inject constructor(
     fun onApprove(itemId: String) {
         val row = uiState.value.rows.firstOrNull { it.item.id == itemId } ?: return
         val category = row.category ?: return
-        viewModelScope.launch { approveImport(itemId, category.id, row.item.merchant) }
+        val merchant = row.item.merchant
+        val pickedByUser = itemId in chosen.value
+        viewModelScope.launch {
+            val saved = approveImport(itemId, category.id, merchant)
+            // Pilihan manual dianggap koreksi: ingat agar bukti berikutnya dari merchant ini langsung disarankan.
+            if (saved != null && pickedByUser && merchant != null) runCatching { merchantRules.remember(merchant, category.id) }
+        }
     }
 
     fun onDismiss(itemId: String) {

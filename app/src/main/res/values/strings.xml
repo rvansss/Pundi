@@ -220,6 +220,7 @@
     <string name="konfirmasi_yakin">Yakin %1$d%%</string>
     <string name="konfirmasi_ganti">Ganti</string>
     <string name="konfirmasi_ganti_cd">Ganti kategori, saat ini %1$s</string>
+    <string name="konfirmasi_ingat">Ingat: %1$s selalu %2$s</string>
     <string name="konfirmasi_simpan">Simpan Transaksi</string>
     <string name="konfirmasi_abaikan">Abaikan</string>
     <string name="berhasil_judul">Berhasil dicatat!</string>

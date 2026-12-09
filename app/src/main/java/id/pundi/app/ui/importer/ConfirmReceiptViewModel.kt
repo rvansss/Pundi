@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import id.pundi.app.domain.model.Category
 import id.pundi.app.domain.repository.CategoryRepository
+import id.pundi.app.domain.repository.MerchantRuleRepository
 import id.pundi.app.domain.usecase.ApproveImport
 import id.pundi.app.domain.usecase.DismissImport
 import id.pundi.app.importer.PendingReceipt
@@ -31,7 +32,10 @@ data class ConfirmReceiptUiState(
     val categories: List<Category> = emptyList(),
     val selectedCategoryId: String? = null,
     val saving: Boolean = false,
+    /** Simpan aturan merchant → kategori saat Simpan (Figma D2-05: aktif secara bawaan). */
+    val remember: Boolean = true,
 ) {
+    val canRemember: Boolean get() = !merchant.isNullOrBlank()
     val selectedCategory: Category? get() = categories.firstOrNull { it.id == selectedCategoryId } ?: categories.firstOrNull()
     val canSave: Boolean get() = amount > 0 && selectedCategory != null && !saving
 }
@@ -49,6 +53,7 @@ class ConfirmReceiptViewModel @Inject constructor(
     categoryRepository: CategoryRepository,
     private val approveImport: ApproveImport,
     private val dismissImport: DismissImport,
+    private val merchantRules: MerchantRuleRepository,
     private val pending: PendingReceipt,
     private val clock: Clock,
 ) : ViewModel() {
@@ -57,7 +62,7 @@ class ConfirmReceiptViewModel @Inject constructor(
     private val _events = Channel<ConfirmReceiptEvent>(Channel.BUFFERED)
     val events: Flow<ConfirmReceiptEvent> = _events.receiveAsFlow()
 
-    private data class Edits(val note: String, val categoryId: String? = null, val saving: Boolean = false)
+    private data class Edits(val note: String, val categoryId: String? = null, val saving: Boolean = false, val remember: Boolean = true)
 
     val uiState: StateFlow<ConfirmReceiptUiState> =
         combine(categoryRepository.observeActive(), edits) { categories, e ->
@@ -70,6 +75,7 @@ class ConfirmReceiptViewModel @Inject constructor(
                 categories = categories,
                 selectedCategoryId = e.categoryId,
                 saving = e.saving,
+                remember = e.remember,
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ConfirmReceiptUiState())
 
@@ -78,6 +84,8 @@ class ConfirmReceiptViewModel @Inject constructor(
     }
 
     fun onNoteChange(note: String) = edits.let { it.value = it.value.copy(note = note) }
+
+    fun onRememberChange(value: Boolean) = edits.let { it.value = it.value.copy(remember = value) }
 
     fun onCategorySelected(id: String) = edits.let { it.value = it.value.copy(categoryId = id) }
 
@@ -103,6 +111,10 @@ class ConfirmReceiptViewModel @Inject constructor(
                 if (transactionId == null) {
                     ConfirmReceiptEvent.Failed
                 } else {
+                    // Aturan hanya kenyamanan; gagal menyimpannya tidak membatalkan transaksi yang sudah tersimpan.
+                    if (state.remember && state.canRemember && receipt?.merchant != null) {
+                        runCatching { merchantRules.remember(receipt.merchant, category.id) }
+                    }
                     pending.clear()
                     ConfirmReceiptEvent.Saved(transactionId)
                 }

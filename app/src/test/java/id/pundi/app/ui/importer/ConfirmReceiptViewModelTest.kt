@@ -1,6 +1,8 @@
 package id.pundi.app.ui.importer
 
 import id.pundi.app.domain.model.Category
+import id.pundi.app.data.repository.FakeMerchantRuleDao
+import id.pundi.app.data.repository.MerchantRuleRepositoryImpl
 import id.pundi.app.domain.model.ImportSource
 import id.pundi.app.domain.model.ImportStatus
 import id.pundi.app.domain.model.TransactionSource
@@ -38,6 +40,7 @@ class ConfirmReceiptViewModelTest {
     private val txRepo = FakeTransactionRepository()
     private val pending = PendingReceipt()
     private val queue = FakeImportQueueRepository()
+    private val rules = MerchantRuleRepositoryImpl(FakeMerchantRuleDao(), clock)
 
     /** Meniru Membaca Bukti: bukti masuk antrean PENDING lalu dititipkan ke [pending]. */
     private suspend fun offer(r: ParsedReceipt) {
@@ -51,7 +54,7 @@ class ConfirmReceiptViewModelTest {
 
     private fun viewModel() =
         AddTransaction(txRepo, clock).let { add ->
-            ConfirmReceiptViewModel(FakeCategoryRepository(listOf(makan, transport)), ApproveImport(queue, add), DismissImport(queue), pending, clock)
+            ConfirmReceiptViewModel(FakeCategoryRepository(listOf(makan, transport)), ApproveImport(queue, add), DismissImport(queue), rules, pending, clock)
         }
 
     @Test
@@ -63,6 +66,37 @@ class ConfirmReceiptViewModelTest {
         assertEquals("Warung Bu Sri", s.note)
         assertEquals(makan, s.selectedCategory)
         assertEquals(LocalDateTime.of(2026, 11, 19, 5, 0), s.occurredAt)
+    }
+
+    @Test
+    fun simpan_denganIngat_menyimpanAturanMerchant() = runTest {
+        offer(ParsedReceipt(45_000, "Warung Bu Sri", null, 70))
+        val vm = viewModel()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+        assertEquals(true, vm.uiState.value.remember)
+        vm.onCategorySelected("c2")
+        vm.onSave()
+        vm.events.first()
+        assertEquals("c2", rules.categoryFor("warung bu sri"))
+    }
+
+    @Test
+    fun simpan_tanpaIngat_tidakMenyimpanAturan() = runTest {
+        offer(ParsedReceipt(45_000, "Warung Bu Sri", null, 70))
+        val vm = viewModel()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+        vm.onRememberChange(false)
+        vm.onSave()
+        vm.events.first()
+        assertNull(rules.categoryFor("Warung Bu Sri"))
+    }
+
+    @Test
+    fun tanpaMerchant_tidakBisaIngat() = runTest {
+        offer(ParsedReceipt(45_000, null, null, 70))
+        val vm = viewModel()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+        assertEquals(false, vm.uiState.value.canRemember)
     }
 
     @Test

@@ -23,6 +23,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -80,6 +81,7 @@ fun ConfirmReceiptScreen(
         onBack = viewModel::onIgnore,
         onNoteChange = viewModel::onNoteChange,
         onCategorySelected = viewModel::onCategorySelected,
+        onRememberChange = viewModel::onRememberChange,
         onSave = viewModel::onSave,
         onIgnore = viewModel::onIgnore,
     )
@@ -91,6 +93,7 @@ fun ConfirmReceiptContent(
     onBack: () -> Unit,
     onNoteChange: (String) -> Unit,
     onCategorySelected: (String) -> Unit,
+    onRememberChange: (Boolean) -> Unit,
     onSave: () -> Unit,
     onIgnore: () -> Unit,
 ) {
@@ -159,6 +162,16 @@ fun ConfirmReceiptContent(
                 }
             }
             CategoryCard(state, onCategorySelected)
+            if (state.canRemember) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(
+                        stringResource(R.string.konfirmasi_ingat, state.merchant.orEmpty(), state.selectedCategory?.name.orEmpty()),
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Switch(checked = state.remember, onCheckedChange = onRememberChange)
+                }
+            }
             Box(modifier = Modifier.weight(1f))
             Button(
                 onClick = onSave,
@@ -239,7 +252,7 @@ private fun ConfirmReceiptPreview() {
                 note = "Warung Bu Sri",
                 categories = listOf(makan),
             ),
-            onBack = {}, onNoteChange = {}, onCategorySelected = {}, onSave = {}, onIgnore = {},
+            onBack = {}, onNoteChange = {}, onCategorySelected = {}, onRememberChange = {}, onSave = {}, onIgnore = {},
         )
     }
 }
