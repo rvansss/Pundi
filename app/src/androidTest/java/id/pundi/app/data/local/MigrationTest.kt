@@ -95,6 +95,28 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun migrate4To5_merchantRuleCascadesWithCategory() {
+        helper.createDatabase(DB_NAME, 4).apply {
+            execSQL(
+                "INSERT INTO category (id, name, icon, color_hex, type, sort_order, is_default, " +
+                    "archived_at, created_at, updated_at, deleted_at) " +
+                    "VALUES ('c1','Makan','restaurant','#7A9E7E','EXPENSE',0,0,NULL,1,1,NULL)",
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(DB_NAME, 5, true, MIGRATION_4_5)
+
+        db.execSQL("PRAGMA foreign_keys = ON")
+        db.execSQL("INSERT INTO merchant_rule VALUES ('warung bu sri','c1',1,1)")
+        db.execSQL("DELETE FROM category WHERE id = 'c1'")
+        db.query("SELECT COUNT(*) FROM merchant_rule").use {
+            it.moveToFirst()
+            assertEquals(0L, it.getLong(0))
+        }
+    }
+
     private companion object {
         const val DB_NAME = "migration-test"
     }

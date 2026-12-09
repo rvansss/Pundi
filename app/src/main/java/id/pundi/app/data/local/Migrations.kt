@@ -55,3 +55,18 @@ val MIGRATION_3_4 = object : Migration(3, 4) {
         db.execSQL("ALTER TABLE `transaction` ADD COLUMN `source` TEXT NOT NULL DEFAULT 'MANUAL'")
     }
 }
+
+/** v4 → v5: tabel `merchant_rule` aturan merchant → kategori (T-067). */
+val MIGRATION_4_5 = object : Migration(4, 5) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `merchant_rule` (" +
+                "`merchant_key` TEXT NOT NULL, `category_id` TEXT NOT NULL, " +
+                "`created_at` INTEGER NOT NULL, `updated_at` INTEGER NOT NULL, " +
+                "PRIMARY KEY(`merchant_key`), " +
+                "FOREIGN KEY(`category_id`) REFERENCES `category`(`id`) " +
+                "ON UPDATE NO ACTION ON DELETE CASCADE )",
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_merchant_rule_category_id` ON `merchant_rule` (`category_id`)")
+    }
+}

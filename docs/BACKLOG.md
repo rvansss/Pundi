@@ -74,7 +74,9 @@ Tanda `[!]` = diblokir, lihat catatan di bawah tugas. Rujukan layar: D2-xx di Fi
 - [x] T-066f Layar Kotak Masuk D2-07 (UI dari Figma node 7:1057, route KOTAK_MASUK; tanpa kartu "Tersimpan otomatis" sampai T-068)
 - [x] T-066g Tombol "Tinjau N transaksi lain" di Berhasil Dicatat D2-06 → Kotak Masuk
 - [x] T-066a Chip filter Sumber di Riwayat (Semua/Dicatat manual/Dari Bagikan); label "via E-Wallet" per baris belum
-- [ ] T-067 Aturan merchant → saran kategori + tes
+- [x] T-067 Aturan merchant (data): tabel merchant_rule, migrasi 4→5, normalizeMerchant, MerchantRuleRepository, SuggestCategory + tes
+- [ ] T-067a Terapkan saran kategori: Membaca Bukti mengisi suggestedCategoryId dari SuggestCategory; Konfirmasi D2-05 memilihnya lebih dulu
+- [ ] T-067b Toggle "Ingat merchant ini" di Konfirmasi D2-05 dan setujui di Kotak Masuk → MerchantRuleRepository.remember
 - [ ] T-068 Pengaturan Impor Otomatis D2-09 (simpan otomatis ≥ 90%, hapus gambar)
 - [ ] T-069 Layar Bukti Tidak Terbaca D2-22 → isi manual
 - [ ] T-070 [!] Format bank/e-wallet tambahan, satu format per commit. Menunggu daftar format dan sampel sintetis dari pemilik produk.
