@@ -84,7 +84,11 @@ Tanda `[!]` = diblokir, lihat catatan di bawah tugas. Rujukan layar: D2-xx di Fi
 - [x] T-068c Toggle "Terima bukti dari share" mengaktifkan/menonaktifkan ShareReceiverActivity (PackageManager)
 - [x] T-068d Kartu "Tersimpan otomatis · Urungkan" di Kotak Masuk D2-07 (item AUTO_SAVED + UndoAutoSavedImport)
 - [x] T-069 Layar Bukti Tidak Terbaca D2-22 → isi manual
-- [ ] T-070 [!] Format bank/e-wallet tambahan, satu format per commit. Menunggu daftar format dan sampel sintetis dari pemilik produk.
+- [ ] T-070a [!] Parser format BRImo (satu format per commit, golden test). Menunggu sampel sintetis di `app/src/test/resources/receipts/brimo/`.
+- [ ] T-070b [!] Parser format SeaBank (satu format per commit, golden test). Menunggu sampel sintetis di `app/src/test/resources/receipts/seabank/`.
+- [ ] T-070c [!] Parser format GoPay (satu format per commit, golden test). Menunggu sampel sintetis di `app/src/test/resources/receipts/gopay/`.
+- [ ] T-070d [!] Parser format ShopeePay (satu format per commit, golden test). Menunggu sampel sintetis di `app/src/test/resources/receipts/shopeepay/`.
+- [ ] T-070e [!] Parser format DANA (satu format per commit, golden test). Menunggu sampel sintetis di `app/src/test/resources/receipts/dana/`.
 
 ## M7 Pengingat, notifikasi, backup (FR-SET)
 - [ ] T-080 WorkManager pengingat harian + izin notifikasi
