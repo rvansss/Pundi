@@ -56,19 +56,39 @@ Tanda `[!]` = diblokir, lihat catatan di bawah tugas. Rujukan layar: D2-xx di Fi
 - [x] T-052 Grafik batang + komposisi kategori
 
 ## M6 Share-to-Pundi (FR-IMP-01..10, D2-03..07, D2-09, D2-22)
-- [ ] T-060 ShareReceiverActivity + intent-filter ACTION_SEND text/plain
-- [ ] T-060a Tombol "Cara bagikan bukti" di keadaan kosong Riwayat D2-21 (menunggu alur Share-to-Pundi)
-- [ ] T-061 Antarmuka parser + satu format sintetis (nominal, merchant, waktu) + golden test
-- [ ] T-062 Pembungkus ML Kit OCR + dukungan image/*
-- [ ] T-063 Layar Membaca Bukti D2-04
-- [ ] T-064 Layar Konfirmasi D2-05 + simpan
-- [ ] T-065 Layar Berhasil Dicatat D2-06
-- [ ] T-066 Antrean impor (Room) + Kotak Masuk D2-07
-- [ ] T-066a Chip filter Sumber di Riwayat (butuh sumber transaksi dari T-066)
-- [ ] T-067 Aturan merchant → saran kategori + tes
-- [ ] T-068 Pengaturan Impor Otomatis D2-09 (simpan otomatis ≥ 90%, hapus gambar)
-- [ ] T-069 Layar Bukti Tidak Terbaca D2-22 → isi manual
-- [ ] T-070 [!] Format bank/e-wallet tambahan, satu format per commit. Menunggu daftar format dan sampel sintetis dari pemilik produk.
+- [x] T-060 ShareReceiverActivity + intent-filter ACTION_SEND text/plain
+- [x] T-060a Tombol "Cara bagikan bukti" di keadaan kosong Riwayat D2-21 (menunggu alur Share-to-Pundi)
+- [x] T-061 Antarmuka parser + satu format sintetis (nominal, merchant, waktu) + golden test
+- [x] T-062 Pembungkus ML Kit OCR + dukungan image/*
+- [x] T-063 Layar Membaca Bukti D2-04
+- [x] T-064 ViewModel Konfirmasi D2-05 + simpan (PendingReceipt, AddTransaction) + tes
+- [x] T-064a Layar Konfirmasi D2-05 (UI, route KONFIRMASI_IMPOR, 13 string konfirmasi_*, sambung dari Membaca Bukti); draf ada di `git stash` cabang ini
+- [x] T-065 Layar Berhasil Dicatat D2-06 (route BERHASIL_IMPOR, sambung dari Konfirmasi); dibuat tanpa akses Figma
+- [x] T-065a Sesuaikan D2-06 dengan frame Figma (ilustrasi, teks, kartu sisa anggaran, Kembali ke Beranda); tombol "Tinjau N transaksi lain" menunggu T-066
+- [x] T-065b Tes ViewModel D2-06 + hitungan sisa anggaran (tes Compose UI belum)
+- [x] T-066 Antrean impor (Room): tabel import_queue, migrasi 2→3, ImportQueueRepository + tes
+- [x] T-066b Kolom `source` di transaction (migrasi 3→4, default MANUAL, SHARE dari impor) + tes migrasi
+- [x] T-066c Use case Setujui/Abaikan/Urungkan/Setujui yang yakin (≥ 90%) + tes
+- [x] T-066e Alur Membaca Bukti → antrean: tiap bukti terbaca jadi PENDING; Konfirmasi D2-05 memakai item antrean (Simpan → CONFIRMED, Abaikan → DISMISSED, tutup → tetap PENDING). Keputusan pemilik produk 2026-12-08
+- [x] T-066d ViewModel Kotak Masuk D2-07 (daftar PENDING, pilih kategori, setujui, abaikan, setujui yang yakin) + tes
+- [x] T-066f Layar Kotak Masuk D2-07 (UI dari Figma node 7:1057, route KOTAK_MASUK; tanpa kartu "Tersimpan otomatis" sampai T-068)
+- [x] T-066g Tombol "Tinjau N transaksi lain" di Berhasil Dicatat D2-06 → Kotak Masuk
+- [x] T-066a Chip filter Sumber di Riwayat (Semua/Dicatat manual/Dari Bagikan); label "via E-Wallet" per baris belum
+- [x] T-067 Aturan merchant (data): tabel merchant_rule, migrasi 4→5, normalizeMerchant, MerchantRuleRepository, SuggestCategory + tes
+- [x] T-067a Terapkan saran kategori: Membaca Bukti mengisi suggestedCategoryId dari SuggestCategory; Konfirmasi D2-05 memilihnya lebih dulu
+- [x] T-067b Toggle "Ingat merchant ini" di Konfirmasi D2-05 dan setujui di Kotak Masuk → MerchantRuleRepository.remember
+- [x] T-068 Pengaturan Impor Otomatis (data): ImportSettings di DataStore (terima share, simpan otomatis, ingat merchant, hapus gambar) + tes
+- [x] T-068a Simpan otomatis: bukti ≥ 90% dengan saran kategori dan pengaturan aktif → transaksi + item AUTO_SAVED (lewat ImportSettings); toggle Ingat di Konfirmasi memakai bawaan rememberMerchant
+- [x] T-068b ViewModel Pengaturan Impor Otomatis D2-09 + MerchantRuleRepository.observeAll + tes
+- [x] T-068e Layar Pengaturan Impor Otomatis D2-09 (UI Figma 7:1303: kartu pengantar, 4 toggle, daftar Aturan Merchant, route IMPOR_OTOMATIS; pintu masuk lewat T-083)
+- [x] T-068c Toggle "Terima bukti dari share" mengaktifkan/menonaktifkan ShareReceiverActivity (PackageManager)
+- [x] T-068d Kartu "Tersimpan otomatis · Urungkan" di Kotak Masuk D2-07 (item AUTO_SAVED + UndoAutoSavedImport)
+- [x] T-069 Layar Bukti Tidak Terbaca D2-22 → isi manual
+- [ ] T-070a [!] Parser format BRImo (satu format per commit, golden test). Menunggu sampel sintetis di `app/src/test/resources/receipts/brimo/`.
+- [ ] T-070b [!] Parser format SeaBank (satu format per commit, golden test). Menunggu sampel sintetis di `app/src/test/resources/receipts/seabank/`.
+- [ ] T-070c [!] Parser format GoPay (satu format per commit, golden test). Menunggu sampel sintetis di `app/src/test/resources/receipts/gopay/`.
+- [ ] T-070d [!] Parser format ShopeePay (satu format per commit, golden test). Menunggu sampel sintetis di `app/src/test/resources/receipts/shopeepay/`.
+- [ ] T-070e [!] Parser format DANA (satu format per commit, golden test). Menunggu sampel sintetis di `app/src/test/resources/receipts/dana/`.
 
 ## M7 Pengingat, notifikasi, backup (FR-SET)
 - [ ] T-080 WorkManager pengingat harian + izin notifikasi

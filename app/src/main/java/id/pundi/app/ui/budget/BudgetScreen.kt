@@ -168,7 +168,7 @@ private fun CategoryCard(lines: List<BudgetLine>, onAturAnggaran: () -> Unit) {
 }
 
 @Composable
-private fun statusColor(status: BudgetStatus): Color = when (status) {
+internal fun statusColor(status: BudgetStatus): Color = when (status) {
     BudgetStatus.AMAN -> PundiTheme.colors.statusSafe
     BudgetStatus.WASPADA -> PundiTheme.colors.statusWarning
     BudgetStatus.TERLAMPAUI -> PundiTheme.colors.statusDanger

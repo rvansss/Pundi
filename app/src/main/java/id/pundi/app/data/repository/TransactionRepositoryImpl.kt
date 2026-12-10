@@ -3,6 +3,7 @@ package id.pundi.app.data.repository
 import id.pundi.app.data.local.TransactionDao
 import id.pundi.app.data.local.TransactionEntity
 import id.pundi.app.domain.model.Transaction
+import id.pundi.app.domain.model.TransactionSource
 import id.pundi.app.domain.model.TransactionType
 import id.pundi.app.domain.repository.TransactionRepository
 import javax.inject.Inject
@@ -34,6 +35,7 @@ private fun Transaction.toEntity() = TransactionEntity(
     occurredAt = occurredAt,
     createdAt = createdAt,
     updatedAt = updatedAt,
+    source = source.name,
 )
 
 private fun TransactionEntity.toDomain() = Transaction(
@@ -45,4 +47,9 @@ private fun TransactionEntity.toDomain() = Transaction(
     occurredAt = occurredAt,
     createdAt = createdAt,
     updatedAt = updatedAt,
+    source = source.toTransactionSource(),
 )
+
+/** Nilai tak dikenal dianggap MANUAL. */
+internal fun String.toTransactionSource(): TransactionSource =
+    TransactionSource.entries.firstOrNull { it.name == this } ?: TransactionSource.MANUAL

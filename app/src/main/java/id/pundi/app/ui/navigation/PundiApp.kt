@@ -14,6 +14,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -25,6 +26,7 @@ import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -43,6 +45,13 @@ import id.pundi.app.ui.category.KelolaKategoriScreen
 import id.pundi.app.ui.history.HistoryScreen
 import id.pundi.app.ui.report.ReportScreen
 import id.pundi.app.ui.home.HomeScreen
+import id.pundi.app.ui.importer.ConfirmReceiptScreen
+import id.pundi.app.ui.importer.ImportSettingsScreen
+import id.pundi.app.ui.importer.InboxScreen
+import id.pundi.app.ui.importer.UnreadableReceiptScreen
+import id.pundi.app.ui.importer.ReadingReceiptScreen
+import id.pundi.app.ui.importer.SavedReceiptScreen
+import id.pundi.app.ui.importer.SavedReceiptViewModel
 import id.pundi.app.ui.quickadd.QuickAddScreen
 
 @Composable
@@ -62,6 +71,15 @@ fun PundiApp(navController: NavHostController = rememberNavController()) {
     val deleteFailedMessage = stringResource(R.string.detail_hapus_gagal)
     val budgetSavedMessage = stringResource(R.string.budget_edit_tersimpan)
     val undoViewModel: UndoDeleteViewModel = hiltViewModel()
+
+    // Bagikan → Pundi (ShareReceiverActivity) menitipkan teks ke PendingShare; buka Membaca Bukti bila belum di sana.
+    val shareEntry: ShareEntryViewModel = hiltViewModel()
+    val hasPendingShare by shareEntry.hasPendingShare.collectAsStateWithLifecycle(initialValue = false)
+    LaunchedEffect(hasPendingShare) {
+        if (hasPendingShare && navController.currentDestination?.route != PundiRoute.MEMBACA_BUKTI) {
+            navController.navigate(PundiRoute.MEMBACA_BUKTI) { launchSingleTop = true }
+        }
+    }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -131,6 +149,59 @@ fun PundiApp(navController: NavHostController = rememberNavController()) {
                     onBack = { navController.popBackStack() },
                     onMessage = { scope.launch { snackbarHostState.showSnackbar(it) } },
                 )
+            }
+            composable(PundiRoute.MEMBACA_BUKTI) {
+                ReadingReceiptScreen(
+                    onClose = { navController.popBackStack() },
+                    onSelesai = {
+                        navController.navigate(PundiRoute.KONFIRMASI_IMPOR) {
+                            popUpTo(PundiRoute.MEMBACA_BUKTI) { inclusive = true }
+                        }
+                    },
+                    onTersimpanOtomatis = { id ->
+                        navController.navigate(PundiRoute.berhasilImpor(id)) {
+                            popUpTo(PundiRoute.MEMBACA_BUKTI) { inclusive = true }
+                        }
+                    },
+                    onTidakTerbaca = {
+                        navController.navigate(PundiRoute.TIDAK_TERBACA) { popUpTo(PundiRoute.MEMBACA_BUKTI) { inclusive = true } }
+                    },
+                )
+            }
+            composable(PundiRoute.TIDAK_TERBACA) {
+                UnreadableReceiptScreen(
+                    onClose = { navController.popBackStack() },
+                    onIsiManual = { navController.navigate(PundiRoute.CATAT) { popUpTo(PundiRoute.TIDAK_TERBACA) { inclusive = true } } },
+                    onGambarBaru = { navController.navigate(PundiRoute.MEMBACA_BUKTI) { popUpTo(PundiRoute.TIDAK_TERBACA) { inclusive = true } } },
+                )
+            }
+            composable(PundiRoute.KONFIRMASI_IMPOR) {
+                ConfirmReceiptScreen(
+                    onClose = { navController.popBackStack() },
+                    onSaved = { id ->
+                        navController.navigate(PundiRoute.berhasilImpor(id)) {
+                            popUpTo(PundiRoute.KONFIRMASI_IMPOR) { inclusive = true }
+                        }
+                    },
+                    onSaveFailed = { scope.launch { snackbarHostState.showSnackbar(failedMessage) } },
+                )
+            }
+            composable(
+                PundiRoute.BERHASIL_IMPOR,
+                arguments = listOf(navArgument(SavedReceiptViewModel.ID_ARG) { type = NavType.StringType }),
+            ) {
+                SavedReceiptScreen(
+                    onBeranda = { navController.navigateToTab(PundiTab.Beranda) },
+                    onKotakMasuk = {
+                        navController.navigate(PundiRoute.KOTAK_MASUK) { popUpTo(PundiRoute.BERHASIL_IMPOR) { inclusive = true } }
+                    },
+                )
+            }
+            composable(PundiRoute.IMPOR_OTOMATIS) {
+                ImportSettingsScreen(onBack = { navController.popBackStack() })
+            }
+            composable(PundiRoute.KOTAK_MASUK) {
+                InboxScreen(onBack = { navController.popBackStack() })
             }
             composable(PundiRoute.CATAT) {
                 QuickAddScreen(

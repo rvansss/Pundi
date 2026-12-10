@@ -2,4 +2,10 @@
 <resources>
 
     <style name="Theme.Pundi" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <style name="Theme.Pundi.Translucent" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoDisplay">false</item>
+    </style>
 </resources>
